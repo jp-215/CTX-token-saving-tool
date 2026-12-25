@@ -191,6 +191,31 @@ a3f9c2  66.5 KB  ~12726 tokens  2026-12-25T04:18:25Z  Apollo task export
 
 Token estimates are the minified size in bytes divided by 4. They show scale and are not exact.
 
+### Added with the further token savings
+
+The build also carries the eight changes from "Further token savings" below. The six commands above behave as described unless an option here is given.
+
+| Command or option | Does | Prints to stdout |
+| --- | --- | --- |
+| `ctx card HANDLE [--depth N] [--all]`, `put --card` | Builds the hand-over card | A header line, a read line, then the path listing with value hints |
+| `shape --hints` | Adds value hints to the listing | The listing, with the values of a field that has six or fewer short ones and the range of other numbers |
+| `get --table` | Prints rows as a table | A header line of keys, then one tab-separated row per object. Other results stay JSON |
+| `get --preview`, or `CTX_PREVIEW=1` | Saves an over-limit result as a new payload | The row count, the first five rows as a table, and the new handle. The exit code is still 3 |
+| `put --name NAME` | Names the payload | The name, which then works as a handle |
+| `command \| ctx auto [--label TEXT] [--name NAME]` | Stores stdin when it is one JSON value over `CTX_AUTO_BYTES` | The card for stored input. Any other input, byte for byte |
+| `ctx stats` | Summarizes the usage log | Calls and bytes per command, then the five handles that returned the most bytes |
+
+- A name starts with a lowercase letter, continues with lowercase letters, digits, `-` or `_`, and is at most 32 characters. Names are looked up before hash prefixes and are kept in `~/.ctx/names/`, one file per name.
+- A preview of a stream of values saves them as one array. A preview of a single object prints one line with the new handle, then its top-level paths. If five rows do not fit in `CTX_MAX_BYTES`, the preview shows one row, or only the count line.
+- A hint is left out for a field with a string over 24 characters or one that contains a control character.
+- Every call appends one tab-separated line to `~/.ctx/log`: time in UTC, command, handle, bytes written to stdout, exit code. The log holds no filters and no payload data. A log that cannot be written is ignored.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `CTX_PREVIEW` | unset | Set to `1` to make every over-limit `get` print a preview |
+| `CTX_AUTO_BYTES` | `2000` | Largest input `ctx auto` passes through when it is JSON |
+| `CTX_LOG_BYTES` | `1000000` | Size at which the usage log is cut to its newest half |
+
 ## Storage layout and handle format
 
 The store is a directory of plain files, so it can be inspected and repaired by hand.
@@ -390,7 +415,7 @@ Token counts in this section come from a real tokenizer, OpenAI’s o200k, used 
 | 7 | Short names for handles | Hex costs about one token per character. `put --name sprint` gives a handle that costs one or two tokens. | `a3f9c2` costs about 5 more tokens than `sprint` each time it is written. |
 | 8 | Usage log and `ctx stats` | One log line per call records the bytes returned. | No direct saving. It shows which calls cost the most. |
 
-Changes 1, 5, 6 and 7 are small enough to build with the first version. The turn savings in rows 1 to 4 are reasoned from how agents call tools; they were not observed with a live agent.
+Changes 1, 5, 6 and 7 were built with the first version and the other four after it, so all eight are in `bin/ctx`. The turn savings in rows 1 to 4 are reasoned from how agents call tools; they were not observed with a live agent.
 
 Change 5 also helps the full read, which saved nothing before. Read as a table, every task costs 30% less than the minified JSON.
 
