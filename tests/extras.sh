@@ -193,5 +193,40 @@ B="$(ctx put big.json 2>/dev/null)"
 run ctx get "$B" --table
 eq "a table keeps large integers and escapes tabs" "$(printf 'id\tt\n9007199254740993\ta\\tb')" "$OUT"
 
+echo "# value hints (change 4)"
+run ctx help
+has "help mentions --hints" '--hints'
+run ctx card sprint
+has "the card lists the values of a field with few distinct values" '^\.tasks\[\]\.status +string +in_progress\|blocked\|done\|open$'
+has "the card lists values beside mixed types" '^\.tasks\[\]\.assignee +null\|string +lee\|priya\|sam\|dana$'
+has "the card sorts numeric values" '^\.tasks\[\]\.estimate_hours +number +1\|2\|4\|8\|16$'
+has "the card shows the range of other numbers" '^\.tasks\[\]\.id +number +1\.\.200$'
+has "the card shows a single value" '^\.project\.id +string +p_81$'
+has "the card gives no hint for many distinct strings" '^\.tasks\[\]\.title +string$'
+has "the card gives no hint for long strings" '^\.tasks\[\]\.description +string$'
+has "a hint follows the other notes on a line" '^\.tasks\[\]\.due +string +in 20 of 200  2027-01-15$'
+has "the card lists values of array items" '^\.tasks\[\]\.tags\[\] +string +infra\|frontend\|api$'
+run ctx shape sprint
+hasnt "plain shape shows no hints" '(in_progress\|blocked|1\.\.200|p_81)'
+PLAIN="$OUT"
+run ctx shape sprint --hints
+eq "shape --hints exits 0" 0 "$RC"
+has "shape --hints keeps the shape header" '^sprint .*tokens minified'
+has "shape --hints lists values" '^\.tasks\[\]\.status +string +in_progress\|blocked\|done\|open$'
+eq "shape --hints lists the same paths as plain shape" "$(printf '%s\n' "$PLAIN" | sed 1d | awk '{print $1}')" "$(printf '%s\n' "$OUT" | sed 1d | awk '{print $1}')"
+run ctx shape zzzzzz --hints
+eq "shape --hints on an unknown handle exits 2" 2 "$RC"
+printf '[{"v":"1.2.3","t":"a\\tb","n":"x\\ny","b":true,"e":"","f":1.5},{"v":"1.2","t":"c","n":"z","b":false,"e":"q","f":-2}]' > odd.json
+O="$(ctx put odd.json 2>/dev/null)"
+run ctx shape "$O" --hints
+eq "hints cope with number-like strings" 0 "$RC"
+has "number-like strings are listed as they are" '^\.?\[\]\.v +string +1\.2\.3\|1\.2$'
+eq "a value with a tab or newline does not break the listing" 9 "$(printf '%s\n' "$OUT" | grep -c .)"
+has "a field with control characters gets no hint" '^\.?\[\]\.t +string$'
+has "booleans are listed" '^\.?\[\]\.b +boolean +true\|false$'
+has "an empty string is shown quoted" '^\.?\[\]\.e +string +""\|q$'
+has "fractions and negatives sort as numbers" '^\.?\[\]\.f +number +-2\|1\.5$'
+ctx rm "$O" 2>/dev/null
+
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

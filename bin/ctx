@@ -205,10 +205,11 @@ write_meta() {
   TMP2=""
 }
 
-# listing FILE DEPTH SAMPLE: the aligned path listing.
+# listing FILE DEPTH SAMPLE FILTER: the aligned path listing, made by lib/FILTER.
 listing() {
   local rc
-  jq -r --argjson depth "$2" --argjson sample "$3" -f "$LIB/shape.jq" < "$1" | awk -F'\t' '
+  need_lib "$4"
+  jq -r --argjson depth "$2" --argjson sample "$3" -f "$LIB/$4" < "$1" | awk -F'\t' '
     NF < 2 { note[++k] = $0; next }
     { p[++n] = $1; t[n] = $2; x[n] = $3
       if (length($1) > w1) w1 = length($1)
@@ -231,21 +232,20 @@ listing() {
 # card HASH DEPTH SAMPLE: the hand-over card, made to be pasted into a prompt.
 card() {
   local d
-  need_lib shape.jq
   load_meta "$1"
   d="$(display "$1")"
   printf 'ctx %s%s  %s  ~%s tokens minified\n' "$d" "${M_LABEL:+  $M_LABEL}" \
     "$(human "$(size "$OBJ/$1.json")")" "$((M_MIN / 4))"
   printf "read with: ctx get %s '<jq filter>'\n" "$d"
-  listing "$OBJ/$1.json" "$2" "$3"
+  listing "$OBJ/$1.json" "$2" "$3" shape_hints.jq
 }
 
 usage() {
   cat <<'EOF'
 ctx: large JSON stays on disk, you read slices through a handle
 ctx put [FILE] [--label TEXT] [--name NAME] [--card]  store JSON (stdin if no FILE), print the handle
-ctx card HANDLE   handle, read line and path listing, to paste into a prompt
-ctx shape HANDLE [--depth N] [--all]   every path with its type and sizes
+ctx card HANDLE   handle, read line and path listing with value hints, to paste into a prompt
+ctx shape HANDLE [--depth N] [--all] [--hints]   every path with its type and sizes
 ctx get HANDLE [FILTER] [--table] [--raw] [--force]   jq filter result, minified
 ctx path HANDLE   payload file, for "$(ctx path HANDLE)"
 ctx ls            handle, size, tokens, time stored, label; newest first
@@ -255,6 +255,7 @@ get: select rows, pick fields or aggregate in the filter. --table prints an arra
 of objects as a header line and tab-separated rows, which costs fewer tokens.
 A result over CTX_MAX_BYTES (8000) prints nothing and exits 3: narrow the filter,
 or pass --force when the task needs every byte. --raw prints strings unquoted.
+--hints lists a field's values when it has 6 or fewer short ones, and the range of other numbers.
 shape and card read the first CTX_SHAPE_SAMPLE (1000) items of each array; --all reads all.
 put --card prints the card in place of the handle. NAME: a-z, then a-z 0-9 - _, 32 at most.
 exit: 0 ok, 1 bad input or filter, 2 bad handle, 3 over the limit, 64 usage
@@ -359,7 +360,7 @@ cmd_put() {
 
 # shape and card share their options.
 cmd_shape() {
-  local which="$1" depth=6 sample="$SAMPLE" h="" h_set=0
+  local which="$1" depth=6 sample="$SAMPLE" h="" h_set=0 filter=shape.jq
   shift
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -372,6 +373,11 @@ cmd_shape() {
         sample=1000000000
         shift
         ;;
+      --hints)
+        # The card always carries hints, so there the option changes nothing.
+        filter=shape_hints.jq
+        shift
+        ;;
       -*) die 64 "unknown option for $which (see ctx help)" ;;
       *)
         [ "$h_set" -eq 0 ] || die 64 "$which takes one handle"
@@ -381,18 +387,17 @@ cmd_shape() {
         ;;
     esac
   done
-  [ "$h_set" -eq 1 ] || die 64 "usage: ctx $which HANDLE [--depth N] [--all]"
+  [ "$h_set" -eq 1 ] || die 64 "usage: ctx $which HANDLE [--depth N] [--all] [--hints]"
   is_uint "$depth" || die 64 "--depth needs a whole number"
   resolve "$h"
   if [ "$which" = card ]; then
     card "$RHASH" "$depth" "$sample"
     return 0
   fi
-  need_lib shape.jq
   load_meta "$RHASH"
   printf '%s  %s  ~%s tokens minified%s\n' "$(display "$RHASH")" "$(human "$(size "$RFILE")")" \
     "$((M_MIN / 4))" "${M_LABEL:+  $M_LABEL}"
-  listing "$RFILE" "$depth" "$sample"
+  listing "$RFILE" "$depth" "$sample" "$filter"
 }
 
 cmd_get() {

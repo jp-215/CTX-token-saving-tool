@@ -1,0 +1,2280 @@
+{
+  "project": {
+    "id": "p_81",
+    "name": "Apollo",
+    "owner": "dana"
+  },
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Task 1: Add invoice export",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 2,
+      "title": "Task 2: Migrate user table",
+      "status": "open",
+      "assignee": null,
+      "tags": [],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 3,
+      "title": "Task 3: Fix login redirect",
+      "status": "open",
+      "assignee": "sam",
+      "tags": [
+        "infra",
+        "frontend",
+        "docs"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 4,
+      "title": "Task 4: Write onboarding guide",
+      "status": "open",
+      "assignee": null,
+      "tags": [],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 5,
+      "title": "Task 5: Tune search ranking",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "infra",
+        "frontend",
+        "docs"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 6,
+      "title": "Task 6: Fix login redirect",
+      "status": "in_progress",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 7,
+      "title": "Task 7: Add invoice export",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 8,
+      "title": "Task 8: Migrate user table",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 9,
+      "title": "Task 9: Tune search ranking",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 10,
+      "title": "Task 10: Write onboarding guide",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "api",
+        "docs",
+        "infra"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-11"
+    },
+    {
+      "id": 11,
+      "title": "Task 11: Tune search ranking",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "docs",
+        "billing"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 12,
+      "title": "Task 12: Tune search ranking",
+      "status": "blocked",
+      "assignee": null,
+      "tags": [],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 13,
+      "title": "Task 13: Migrate user table",
+      "status": "blocked",
+      "assignee": "priya",
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 14,
+      "title": "Task 14: Set up CI pipeline",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "api",
+        "docs"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 15,
+      "title": "Task 15: Write onboarding guide",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 16,
+      "title": "Task 16: Add invoice export",
+      "status": "blocked",
+      "assignee": "dana",
+      "tags": [],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 17,
+      "title": "Task 17: Tune search ranking",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "billing",
+        "api"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 18,
+      "title": "Task 18: Write onboarding guide",
+      "status": "in_progress",
+      "assignee": null,
+      "tags": [],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 19,
+      "title": "Task 19: Set up CI pipeline",
+      "status": "open",
+      "assignee": "priya",
+      "tags": [
+        "frontend"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 20,
+      "title": "Task 20: Write onboarding guide",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-21"
+    },
+    {
+      "id": 21,
+      "title": "Task 21: Write onboarding guide",
+      "status": "in_progress",
+      "assignee": "priya",
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 22,
+      "title": "Task 22: Add invoice export",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [
+        "frontend",
+        "docs",
+        "infra"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 23,
+      "title": "Task 23: Fix login redirect",
+      "status": "open",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 24,
+      "title": "Task 24: Migrate user table",
+      "status": "open",
+      "assignee": "priya",
+      "tags": [],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 25,
+      "title": "Task 25: Write onboarding guide",
+      "status": "done",
+      "assignee": null,
+      "tags": [
+        "frontend",
+        "infra"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 26,
+      "title": "Task 26: Tune search ranking",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "billing",
+        "docs",
+        "infra"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 27,
+      "title": "Task 27: Tune search ranking",
+      "status": "in_progress",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 28,
+      "title": "Task 28: Write onboarding guide",
+      "status": "open",
+      "assignee": "priya",
+      "tags": [],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 29,
+      "title": "Task 29: Set up CI pipeline",
+      "status": "done",
+      "assignee": null,
+      "tags": [],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 30,
+      "title": "Task 30: Migrate user table",
+      "status": "open",
+      "assignee": "lee",
+      "tags": [
+        "frontend",
+        "api",
+        "docs"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-03"
+    },
+    {
+      "id": 31,
+      "title": "Task 31: Add invoice export",
+      "status": "blocked",
+      "assignee": "dana",
+      "tags": [
+        "billing",
+        "docs",
+        "frontend"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 32,
+      "title": "Task 32: Set up CI pipeline",
+      "status": "open",
+      "assignee": "priya",
+      "tags": [
+        "billing",
+        "frontend"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 33,
+      "title": "Task 33: Set up CI pipeline",
+      "status": "open",
+      "assignee": null,
+      "tags": [
+        "frontend",
+        "infra"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 34,
+      "title": "Task 34: Add invoice export",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "docs",
+        "api"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 35,
+      "title": "Task 35: Add invoice export",
+      "status": "done",
+      "assignee": null,
+      "tags": [
+        "frontend",
+        "docs"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 36,
+      "title": "Task 36: Write onboarding guide",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "docs"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 37,
+      "title": "Task 37: Add invoice export",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "billing",
+        "api"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 38,
+      "title": "Task 38: Tune search ranking",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [
+        "api",
+        "docs",
+        "infra"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 39,
+      "title": "Task 39: Set up CI pipeline",
+      "status": "open",
+      "assignee": "lee",
+      "tags": [
+        "frontend",
+        "billing"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 40,
+      "title": "Task 40: Migrate user table",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "infra",
+        "docs"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-13"
+    },
+    {
+      "id": 41,
+      "title": "Task 41: Tune search ranking",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 42,
+      "title": "Task 42: Set up CI pipeline",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "billing",
+        "infra",
+        "api"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 43,
+      "title": "Task 43: Fix login redirect",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "docs"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 44,
+      "title": "Task 44: Tune search ranking",
+      "status": "open",
+      "assignee": null,
+      "tags": [
+        "api",
+        "frontend",
+        "docs"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 45,
+      "title": "Task 45: Fix login redirect",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 46,
+      "title": "Task 46: Fix login redirect",
+      "status": "open",
+      "assignee": "lee",
+      "tags": [
+        "docs",
+        "frontend"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 47,
+      "title": "Task 47: Add invoice export",
+      "status": "in_progress",
+      "assignee": "sam",
+      "tags": [
+        "infra"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 48,
+      "title": "Task 48: Write onboarding guide",
+      "status": "done",
+      "assignee": null,
+      "tags": [
+        "docs",
+        "frontend",
+        "api"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 49,
+      "title": "Task 49: Migrate user table",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "docs"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 50,
+      "title": "Task 50: Fix login redirect",
+      "status": "open",
+      "assignee": "sam",
+      "tags": [],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-23"
+    },
+    {
+      "id": 51,
+      "title": "Task 51: Set up CI pipeline",
+      "status": "in_progress",
+      "assignee": null,
+      "tags": [
+        "infra",
+        "docs",
+        "billing"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 52,
+      "title": "Task 52: Add invoice export",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [
+        "docs",
+        "infra",
+        "billing"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 53,
+      "title": "Task 53: Add invoice export",
+      "status": "done",
+      "assignee": null,
+      "tags": [
+        "api"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 54,
+      "title": "Task 54: Migrate user table",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "docs"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 55,
+      "title": "Task 55: Migrate user table",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "frontend",
+        "billing",
+        "infra"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 56,
+      "title": "Task 56: Write onboarding guide",
+      "status": "in_progress",
+      "assignee": "lee",
+      "tags": [
+        "infra",
+        "frontend",
+        "api"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 57,
+      "title": "Task 57: Set up CI pipeline",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "frontend",
+        "api"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 58,
+      "title": "Task 58: Write onboarding guide",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [
+        "billing",
+        "frontend",
+        "api"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 59,
+      "title": "Task 59: Fix login redirect",
+      "status": "done",
+      "assignee": null,
+      "tags": [
+        "api",
+        "billing",
+        "infra"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 60,
+      "title": "Task 60: Add invoice export",
+      "status": "open",
+      "assignee": "priya",
+      "tags": [],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-05"
+    },
+    {
+      "id": 61,
+      "title": "Task 61: Migrate user table",
+      "status": "blocked",
+      "assignee": "dana",
+      "tags": [
+        "api",
+        "docs",
+        "billing"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 62,
+      "title": "Task 62: Set up CI pipeline",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 63,
+      "title": "Task 63: Add invoice export",
+      "status": "in_progress",
+      "assignee": "lee",
+      "tags": [
+        "frontend",
+        "billing"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 64,
+      "title": "Task 64: Write onboarding guide",
+      "status": "open",
+      "assignee": null,
+      "tags": [
+        "api",
+        "infra",
+        "frontend"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 65,
+      "title": "Task 65: Tune search ranking",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [
+        "infra",
+        "docs"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 66,
+      "title": "Task 66: Set up CI pipeline",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 67,
+      "title": "Task 67: Set up CI pipeline",
+      "status": "blocked",
+      "assignee": "priya",
+      "tags": [
+        "api",
+        "frontend",
+        "infra"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 68,
+      "title": "Task 68: Tune search ranking",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [
+        "api"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 69,
+      "title": "Task 69: Fix login redirect",
+      "status": "open",
+      "assignee": "priya",
+      "tags": [
+        "docs",
+        "frontend"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 70,
+      "title": "Task 70: Write onboarding guide",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "api",
+        "infra"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-15"
+    },
+    {
+      "id": 71,
+      "title": "Task 71: Set up CI pipeline",
+      "status": "open",
+      "assignee": null,
+      "tags": [
+        "docs"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 72,
+      "title": "Task 72: Fix login redirect",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "billing",
+        "docs",
+        "api"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 73,
+      "title": "Task 73: Tune search ranking",
+      "status": "open",
+      "assignee": "lee",
+      "tags": [
+        "frontend",
+        "docs"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 74,
+      "title": "Task 74: Add invoice export",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 75,
+      "title": "Task 75: Tune search ranking",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [
+        "frontend",
+        "infra",
+        "billing"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 76,
+      "title": "Task 76: Migrate user table",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [
+        "api"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 77,
+      "title": "Task 77: Write onboarding guide",
+      "status": "open",
+      "assignee": "priya",
+      "tags": [
+        "infra",
+        "api",
+        "frontend"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 78,
+      "title": "Task 78: Migrate user table",
+      "status": "in_progress",
+      "assignee": "dana",
+      "tags": [
+        "frontend",
+        "api"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 79,
+      "title": "Task 79: Set up CI pipeline",
+      "status": "in_progress",
+      "assignee": "dana",
+      "tags": [
+        "api",
+        "frontend",
+        "infra"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 80,
+      "title": "Task 80: Set up CI pipeline",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-25"
+    },
+    {
+      "id": 81,
+      "title": "Task 81: Set up CI pipeline",
+      "status": "in_progress",
+      "assignee": "priya",
+      "tags": [
+        "frontend",
+        "infra"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 82,
+      "title": "Task 82: Migrate user table",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "api",
+        "billing",
+        "infra"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 83,
+      "title": "Task 83: Tune search ranking",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 84,
+      "title": "Task 84: Tune search ranking",
+      "status": "blocked",
+      "assignee": null,
+      "tags": [
+        "docs"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 85,
+      "title": "Task 85: Migrate user table",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "infra"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 86,
+      "title": "Task 86: Set up CI pipeline",
+      "status": "open",
+      "assignee": "priya",
+      "tags": [],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 87,
+      "title": "Task 87: Write onboarding guide",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 88,
+      "title": "Task 88: Set up CI pipeline",
+      "status": "blocked",
+      "assignee": "dana",
+      "tags": [],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 89,
+      "title": "Task 89: Set up CI pipeline",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "infra",
+        "api"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 90,
+      "title": "Task 90: Tune search ranking",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "billing",
+        "docs",
+        "infra"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-07"
+    },
+    {
+      "id": 91,
+      "title": "Task 91: Tune search ranking",
+      "status": "in_progress",
+      "assignee": "dana",
+      "tags": [
+        "infra"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 92,
+      "title": "Task 92: Fix login redirect",
+      "status": "in_progress",
+      "assignee": "priya",
+      "tags": [
+        "infra"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 93,
+      "title": "Task 93: Set up CI pipeline",
+      "status": "blocked",
+      "assignee": "dana",
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 94,
+      "title": "Task 94: Tune search ranking",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "billing",
+        "infra",
+        "api"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 95,
+      "title": "Task 95: Add invoice export",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 96,
+      "title": "Task 96: Write onboarding guide",
+      "status": "open",
+      "assignee": null,
+      "tags": [
+        "api",
+        "billing",
+        "infra"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 97,
+      "title": "Task 97: Set up CI pipeline",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "api",
+        "frontend"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 98,
+      "title": "Task 98: Tune search ranking",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "frontend",
+        "billing"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 99,
+      "title": "Task 99: Write onboarding guide",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [
+        "billing",
+        "docs",
+        "frontend"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 100,
+      "title": "Task 100: Write onboarding guide",
+      "status": "in_progress",
+      "assignee": "priya",
+      "tags": [],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-17"
+    },
+    {
+      "id": 101,
+      "title": "Task 101: Set up CI pipeline",
+      "status": "in_progress",
+      "assignee": "priya",
+      "tags": [
+        "infra",
+        "frontend",
+        "api"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 102,
+      "title": "Task 102: Tune search ranking",
+      "status": "in_progress",
+      "assignee": "priya",
+      "tags": [],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 103,
+      "title": "Task 103: Write onboarding guide",
+      "status": "done",
+      "assignee": null,
+      "tags": [],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 104,
+      "title": "Task 104: Write onboarding guide",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "infra",
+        "docs"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 105,
+      "title": "Task 105: Tune search ranking",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "billing",
+        "api"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 106,
+      "title": "Task 106: Add invoice export",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 107,
+      "title": "Task 107: Migrate user table",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 108,
+      "title": "Task 108: Write onboarding guide",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "billing",
+        "infra"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 109,
+      "title": "Task 109: Fix login redirect",
+      "status": "open",
+      "assignee": "sam",
+      "tags": [
+        "api",
+        "docs"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 110,
+      "title": "Task 110: Tune search ranking",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [
+        "frontend",
+        "api",
+        "docs"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-27"
+    },
+    {
+      "id": 111,
+      "title": "Task 111: Tune search ranking",
+      "status": "in_progress",
+      "assignee": "lee",
+      "tags": [
+        "infra"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 112,
+      "title": "Task 112: Migrate user table",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 113,
+      "title": "Task 113: Write onboarding guide",
+      "status": "blocked",
+      "assignee": null,
+      "tags": [
+        "frontend"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 114,
+      "title": "Task 114: Fix login redirect",
+      "status": "in_progress",
+      "assignee": "dana",
+      "tags": [
+        "frontend",
+        "api"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 115,
+      "title": "Task 115: Migrate user table",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [
+        "billing",
+        "docs",
+        "api"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 116,
+      "title": "Task 116: Fix login redirect",
+      "status": "in_progress",
+      "assignee": "priya",
+      "tags": [],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 117,
+      "title": "Task 117: Add invoice export",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [
+        "docs"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 118,
+      "title": "Task 118: Tune search ranking",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 119,
+      "title": "Task 119: Fix login redirect",
+      "status": "in_progress",
+      "assignee": "sam",
+      "tags": [
+        "api",
+        "infra",
+        "billing"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 120,
+      "title": "Task 120: Write onboarding guide",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "infra",
+        "docs",
+        "frontend"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-09"
+    },
+    {
+      "id": 121,
+      "title": "Task 121: Write onboarding guide",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 122,
+      "title": "Task 122: Fix login redirect",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [
+        "infra",
+        "docs",
+        "billing"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 123,
+      "title": "Task 123: Fix login redirect",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "frontend",
+        "api"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 124,
+      "title": "Task 124: Tune search ranking",
+      "status": "blocked",
+      "assignee": "dana",
+      "tags": [],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 125,
+      "title": "Task 125: Add invoice export",
+      "status": "done",
+      "assignee": null,
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 126,
+      "title": "Task 126: Fix login redirect",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 127,
+      "title": "Task 127: Add invoice export",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [
+        "frontend",
+        "billing"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 128,
+      "title": "Task 128: Fix login redirect",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "api",
+        "infra",
+        "billing"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 129,
+      "title": "Task 129: Write onboarding guide",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 130,
+      "title": "Task 130: Fix login redirect",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-19"
+    },
+    {
+      "id": 131,
+      "title": "Task 131: Tune search ranking",
+      "status": "in_progress",
+      "assignee": "sam",
+      "tags": [
+        "billing",
+        "frontend"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 132,
+      "title": "Task 132: Add invoice export",
+      "status": "done",
+      "assignee": null,
+      "tags": [],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 133,
+      "title": "Task 133: Write onboarding guide",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [
+        "frontend"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 134,
+      "title": "Task 134: Fix login redirect",
+      "status": "in_progress",
+      "assignee": "priya",
+      "tags": [],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 135,
+      "title": "Task 135: Write onboarding guide",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "billing",
+        "infra",
+        "api"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 136,
+      "title": "Task 136: Write onboarding guide",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 137,
+      "title": "Task 137: Tune search ranking",
+      "status": "open",
+      "assignee": "sam",
+      "tags": [
+        "api",
+        "infra",
+        "billing"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 138,
+      "title": "Task 138: Add invoice export",
+      "status": "open",
+      "assignee": null,
+      "tags": [
+        "infra",
+        "api",
+        "billing"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 139,
+      "title": "Task 139: Add invoice export",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "infra"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 140,
+      "title": "Task 140: Set up CI pipeline",
+      "status": "in_progress",
+      "assignee": "priya",
+      "tags": [
+        "infra",
+        "frontend",
+        "billing"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-01"
+    },
+    {
+      "id": 141,
+      "title": "Task 141: Add invoice export",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 142,
+      "title": "Task 142: Tune search ranking",
+      "status": "blocked",
+      "assignee": "priya",
+      "tags": [
+        "frontend",
+        "api",
+        "docs"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 143,
+      "title": "Task 143: Set up CI pipeline",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "infra",
+        "billing",
+        "docs"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 144,
+      "title": "Task 144: Set up CI pipeline",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "frontend",
+        "infra"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 145,
+      "title": "Task 145: Add invoice export",
+      "status": "in_progress",
+      "assignee": "priya",
+      "tags": [],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 146,
+      "title": "Task 146: Tune search ranking",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [
+        "api",
+        "infra"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 147,
+      "title": "Task 147: Tune search ranking",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 148,
+      "title": "Task 148: Set up CI pipeline",
+      "status": "blocked",
+      "assignee": "sam",
+      "tags": [
+        "api",
+        "billing",
+        "frontend"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 149,
+      "title": "Task 149: Write onboarding guide",
+      "status": "open",
+      "assignee": "priya",
+      "tags": [
+        "docs"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 150,
+      "title": "Task 150: Add invoice export",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "docs",
+        "infra"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-11"
+    },
+    {
+      "id": 151,
+      "title": "Task 151: Fix login redirect",
+      "status": "in_progress",
+      "assignee": "lee",
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 152,
+      "title": "Task 152: Tune search ranking",
+      "status": "open",
+      "assignee": null,
+      "tags": [
+        "frontend",
+        "billing"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 153,
+      "title": "Task 153: Set up CI pipeline",
+      "status": "in_progress",
+      "assignee": "dana",
+      "tags": [
+        "infra"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 154,
+      "title": "Task 154: Write onboarding guide",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "frontend"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 155,
+      "title": "Task 155: Write onboarding guide",
+      "status": "blocked",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 156,
+      "title": "Task 156: Add invoice export",
+      "status": "in_progress",
+      "assignee": "priya",
+      "tags": [
+        "api",
+        "docs"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 157,
+      "title": "Task 157: Write onboarding guide",
+      "status": "open",
+      "assignee": "lee",
+      "tags": [
+        "frontend"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 158,
+      "title": "Task 158: Migrate user table",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [
+        "api",
+        "frontend",
+        "docs"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 159,
+      "title": "Task 159: Fix login redirect",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "infra",
+        "docs",
+        "billing"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 160,
+      "title": "Task 160: Fix login redirect",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-21"
+    },
+    {
+      "id": 161,
+      "title": "Task 161: Fix login redirect",
+      "status": "open",
+      "assignee": "lee",
+      "tags": [
+        "infra"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 162,
+      "title": "Task 162: Migrate user table",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "infra",
+        "docs"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 163,
+      "title": "Task 163: Tune search ranking",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 164,
+      "title": "Task 164: Add invoice export",
+      "status": "open",
+      "assignee": "lee",
+      "tags": [
+        "infra",
+        "frontend"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 165,
+      "title": "Task 165: Add invoice export",
+      "status": "in_progress",
+      "assignee": "priya",
+      "tags": [
+        "docs"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 166,
+      "title": "Task 166: Set up CI pipeline",
+      "status": "open",
+      "assignee": "sam",
+      "tags": [
+        "infra",
+        "billing",
+        "docs"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 167,
+      "title": "Task 167: Tune search ranking",
+      "status": "done",
+      "assignee": null,
+      "tags": [],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 168,
+      "title": "Task 168: Write onboarding guide",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "api",
+        "billing"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 169,
+      "title": "Task 169: Add invoice export",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [
+        "billing",
+        "infra",
+        "frontend"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 170,
+      "title": "Task 170: Write onboarding guide",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-03"
+    },
+    {
+      "id": 171,
+      "title": "Task 171: Fix login redirect",
+      "status": "blocked",
+      "assignee": "dana",
+      "tags": [
+        "docs",
+        "api",
+        "frontend"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 172,
+      "title": "Task 172: Fix login redirect",
+      "status": "open",
+      "assignee": null,
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 173,
+      "title": "Task 173: Migrate user table",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [
+        "frontend"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 174,
+      "title": "Task 174: Add invoice export",
+      "status": "open",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 175,
+      "title": "Task 175: Write onboarding guide",
+      "status": "blocked",
+      "assignee": "lee",
+      "tags": [
+        "frontend",
+        "infra"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 176,
+      "title": "Task 176: Add invoice export",
+      "status": "open",
+      "assignee": "sam",
+      "tags": [],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 177,
+      "title": "Task 177: Tune search ranking",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "docs"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 178,
+      "title": "Task 178: Migrate user table",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "docs"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 179,
+      "title": "Task 179: Set up CI pipeline",
+      "status": "in_progress",
+      "assignee": null,
+      "tags": [
+        "billing"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 180,
+      "title": "Task 180: Set up CI pipeline",
+      "status": "open",
+      "assignee": "lee",
+      "tags": [],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-13"
+    },
+    {
+      "id": 181,
+      "title": "Task 181: Tune search ranking",
+      "status": "open",
+      "assignee": "priya",
+      "tags": [],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 182,
+      "title": "Task 182: Migrate user table",
+      "status": "blocked",
+      "assignee": "priya",
+      "tags": [
+        "api",
+        "frontend",
+        "billing"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 183,
+      "title": "Task 183: Tune search ranking",
+      "status": "in_progress",
+      "assignee": null,
+      "tags": [
+        "frontend",
+        "infra",
+        "billing"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 184,
+      "title": "Task 184: Write onboarding guide",
+      "status": "blocked",
+      "assignee": "sam",
+      "tags": [
+        "frontend",
+        "billing",
+        "docs"
+      ],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 185,
+      "title": "Task 185: Set up CI pipeline",
+      "status": "open",
+      "assignee": "sam",
+      "tags": [
+        "infra",
+        "billing"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 186,
+      "title": "Task 186: Migrate user table",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "infra"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 187,
+      "title": "Task 187: Tune search ranking",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "frontend",
+        "infra",
+        "billing"
+      ],
+      "estimate_hours": 16,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 188,
+      "title": "Task 188: Tune search ranking",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "frontend"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 189,
+      "title": "Task 189: Add invoice export",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "infra"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 190,
+      "title": "Task 190: Migrate user table",
+      "status": "done",
+      "assignee": "lee",
+      "tags": [
+        "docs",
+        "api"
+      ],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-23"
+    },
+    {
+      "id": 191,
+      "title": "Task 191: Fix login redirect",
+      "status": "in_progress",
+      "assignee": "sam",
+      "tags": [
+        "docs"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 192,
+      "title": "Task 192: Migrate user table",
+      "status": "done",
+      "assignee": "priya",
+      "tags": [
+        "infra",
+        "frontend"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 193,
+      "title": "Task 193: Write onboarding guide",
+      "status": "open",
+      "assignee": "priya",
+      "tags": [
+        "billing",
+        "frontend"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 194,
+      "title": "Task 194: Set up CI pipeline",
+      "status": "done",
+      "assignee": "dana",
+      "tags": [
+        "billing",
+        "infra"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 195,
+      "title": "Task 195: Migrate user table",
+      "status": "done",
+      "assignee": "sam",
+      "tags": [
+        "api",
+        "billing"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 196,
+      "title": "Task 196: Migrate user table",
+      "status": "open",
+      "assignee": "priya",
+      "tags": [],
+      "estimate_hours": 8,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 197,
+      "title": "Task 197: Fix login redirect",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [
+        "docs",
+        "api"
+      ],
+      "estimate_hours": 4,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 198,
+      "title": "Task 198: Tune search ranking",
+      "status": "done",
+      "assignee": null,
+      "tags": [
+        "infra",
+        "docs"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 199,
+      "title": "Task 199: Fix login redirect",
+      "status": "in_progress",
+      "assignee": "sam",
+      "tags": [
+        "docs",
+        "api",
+        "infra"
+      ],
+      "estimate_hours": 2,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text."
+    },
+    {
+      "id": 200,
+      "title": "Task 200: Write onboarding guide",
+      "status": "open",
+      "assignee": "dana",
+      "tags": [],
+      "estimate_hours": 1,
+      "description": "Acceptance criteria and background notes for this task go here, usually two or three sentences of plain text.",
+      "due": "2027-01-05"
+    }
+  ],
+  "updated_at": "2026-12-20T18:04:00Z"
+}
