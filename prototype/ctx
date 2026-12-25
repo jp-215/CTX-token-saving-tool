@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Prototype used only to check the spec's examples.
+set -euo pipefail
+CTX_HOME="${CTX_HOME:-$HOME/.ctx}"; OBJ="$CTX_HOME/objects"
+MAX="${CTX_MAX_BYTES:-8000}"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+die() { local c="$1"; shift; echo "ctx: $*" >&2; exit "$c"; }
+sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum | cut -d' ' -f1; else shasum -a 256 | cut -d' ' -f1; fi; }
+size() { wc -c < "$1" | tr -d ' '; }
+human() { awk -v b="$1" 'BEGIN{ if (b<1024) printf "%d B", b; else if (b<1048576) printf "%.1f KB", b/1024; else printf "%.1f MB", b/1048576 }'; }
+resolve() {
+  local h="$1" m
+  [[ "$h" =~ ^[0-9a-f]{4,64}$ ]] || die 2 "not a valid handle: $h"
+  shopt -s nullglob; m=( "$OBJ/$h"*.json ); shopt -u nullglob
+  (( ${#m[@]} >= 1 )) || die 2 "no payload matches $h"
+  (( ${#m[@]} == 1 )) || die 2 "$h is ambiguous: ${#m[@]} payloads match, use more characters"
+  printf '%s\n' "${m[0]}"
+}
+short() { local hash="$1" n=6 m; while :; do shopt -s nullglob; m=( "$OBJ/${hash:0:n}"*.json ); shopt -u nullglob; (( ${#m[@]} <= 1 )) && break; n=$((n+1)); done; echo "${hash:0:n}"; }
+cmd="${1:-help}"; shift || true
+case "$cmd" in
+  put)
+    label=""; src="-"
+    while (($#)); do case "$1" in --label|-l) label="$2"; shift 2;; -) src="-"; shift;; -*) die 64 "unknown option $1";; *) src="$1"; shift;; esac; done
+    mkdir -p "$OBJ"; chmod 700 "$CTX_HOME"
+    tmp="$(mktemp "$OBJ/.tmp.XXXXXX")"; trap 'rm -f "$tmp"' EXIT
+    if [[ "$src" == "-" ]]; then cat > "$tmp"; else cat -- "$src" > "$tmp" 2>/dev/null || die 1 "cannot read $src"; fi
+    err="$(jq -es 'length == 1' "$tmp" 2>&1 >/dev/null)" || die 1 "input is not a single JSON value${err:+ ($err)}"
+    hash="$(sha < "$tmp")"; dest="$OBJ/$hash.json"
+    if [[ ! -e "$dest" ]]; then mv "$tmp" "$dest"; printf '%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(jq -c . "$dest" | wc -c | tr -d ' ')" "$label" > "$OBJ/$hash.meta"; fi
+    short "$hash"
+    b="$(size "$dest")"; mb="$(cut -f2 "$OBJ/$hash.meta")"; echo "ctx: stored $(human "$b") (~$((mb/4)) tokens minified)" >&2 ;;
+  path) f="$(resolve "${1:?}")"; echo "$f" ;;
+  shape)
+    depth=6; h=""; sample="${CTX_SHAPE_SAMPLE:-1000}"
+    while (($#)); do case "$1" in --depth|-d) depth="$2"; shift 2;; --all) sample=1000000000; shift;; *) h="$1"; shift;; esac; done
+    f="$(resolve "$h")"; b="$(size "$f")"; hash="$(basename "$f" .json)"
+    mb="$(cut -f2 "$OBJ/$hash.meta")"; label="$(cut -f3 "$OBJ/$hash.meta")"
+    echo "$(short "$hash")  $(human "$b")  ~$((mb/4)) tokens minified${label:+  $label}"
+    jq -r --argjson depth "$depth" --argjson sample "$sample" -f "$HERE/shape.jq" "$f" | awk -F'\t' '{printf "%-24s %-14s %s\n", $1, $2, $3}' | sed 's/ *$//' ;;
+  get)
+    force=0; raw=0; args=()
+    while (($#)); do case "$1" in --force|-f) force=1; shift;; --raw|-r) raw=1; shift;; *) args+=("$1"); shift;; esac; done
+    (( ${#args[@]} >= 1 )) || die 64 "usage: ctx get HANDLE [FILTER]"
+    f="$(resolve "${args[0]}")"; filter="${args[1]:-.}"
+    out="$(mktemp)"; trap 'rm -f "$out" "$out.err"' EXIT
+    opts=(-c); ((raw)) && opts+=(-r)
+    if ! jq "${opts[@]}" -- "$filter" "$f" > "$out" 2> "$out.err"; then sed 's/^jq: /ctx: /' "$out.err" >&2; exit 1; fi
+    b="$(size "$out")"
+    if (( b > MAX && !force )); then
+      echo "ctx: result is $b bytes (~$((b/4)) tokens), over the $MAX-byte limit. Narrow the filter (select rows, pick fields, or aggregate), or pass --force to print it anyway." >&2; exit 3
+    fi
+    cat "$out" ;;
+  ls)
+    shopt -s nullglob
+    for f in "$OBJ"/*.json; do hash="$(basename "$f" .json)"; b="$(size "$f")"
+      printf '%s\t%s\t~%s tokens\t%s\t%s\n' "$(short "$hash")" "$(human "$b")" "$(( $(cut -f2 "$OBJ/$hash.meta") / 4 ))" "$(cut -f1 "$OBJ/$hash.meta")" "$(cut -f3 "$OBJ/$hash.meta")"; done | sort -t$'\t' -k4,4r ;;
+  rm) for h in "$@"; do f="$(resolve "$h")"; rm -f "$f" "${f%.json}.meta"; done ;;
+  help|-h|--help) echo "usage: ctx {put|shape|get|path|ls|rm} ..." ;;
+  *) die 64 "unknown command: $cmd" ;;
+esac

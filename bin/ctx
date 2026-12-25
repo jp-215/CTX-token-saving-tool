@@ -1,0 +1,510 @@
+#!/usr/bin/env bash
+# ctx: keeps large JSON out of a coding agent's context. SPEC.md is the design.
+# Needs bash 3.2 or later, jq 1.7 or later, and sha256sum or shasum.
+# bash 3.2 rules: no associative arrays, no mapfile, no ${var,,}, and no
+# expansion of arrays that may be empty.
+set -u
+LC_ALL=C
+export LC_ALL
+umask 077
+
+TAB="$(printf '\t')"
+TMP1=""
+TMP2=""
+TMP3=""
+trap 'rm -f "$TMP1" "$TMP2" "$TMP3"' EXIT
+
+die() {
+  local code="$1"
+  shift
+  printf 'ctx: %s\n' "$*" >&2
+  exit "$code"
+}
+
+is_uint() {
+  case "$1" in
+    '' | *[!0-9]*) return 1 ;;
+  esac
+  return 0
+}
+
+# Settings.
+CTX_HOME="${CTX_HOME:-${HOME:-}/.ctx}"
+case "$CTX_HOME" in
+  /*) ;;
+  *) CTX_HOME="$PWD/$CTX_HOME" ;;
+esac
+OBJ="$CTX_HOME/objects"
+NAMES="$CTX_HOME/names"
+MAX="${CTX_MAX_BYTES:-8000}"
+SAMPLE="${CTX_SHAPE_SAMPLE:-1000}"
+
+# lib/ sits beside bin/. Follow symlinks so a link to bin/ctx on PATH still finds it.
+SELF="${BASH_SOURCE[0]}"
+while [ -L "$SELF" ]; do
+  self_dir="$(cd "$(dirname "$SELF")" && pwd)"
+  self_link="$(readlink "$SELF")"
+  case "$self_link" in
+    /*) SELF="$self_link" ;;
+    *) SELF="$self_dir/$self_link" ;;
+  esac
+done
+LIB="$(cd "$(dirname "$SELF")" && pwd)/../lib"
+
+SHA=""
+startup_check() {
+  local v major rest minor
+  is_uint "$MAX" || die 64 "CTX_MAX_BYTES must be a whole number"
+  is_uint "$SAMPLE" || die 64 "CTX_SHAPE_SAMPLE must be a whole number"
+  command -v jq >/dev/null 2>&1 || die 1 "jq 1.7 or later is required and jq was not found"
+  v="$(jq --version 2>/dev/null)"
+  v="${v#jq-}"
+  major="${v%%.*}"
+  rest="${v#*.}"
+  minor="${rest%%[!0-9]*}"
+  if ! is_uint "$major" || ! is_uint "$minor"; then
+    die 1 "jq 1.7 or later is required, found ${v:-an unknown version}"
+  fi
+  if [ "$major" -lt 1 ] || { [ "$major" -eq 1 ] && [ "$minor" -lt 7 ]; }; then
+    die 1 "jq 1.7 or later is required, found $v"
+  fi
+  if command -v sha256sum >/dev/null 2>&1; then
+    SHA=sha256sum
+  elif command -v shasum >/dev/null 2>&1; then
+    SHA=shasum
+  else
+    die 1 "sha256sum or shasum is required and neither was found"
+  fi
+}
+
+need_lib() {
+  [ -r "$LIB/$1" ] || die 1 "missing lib/$1 beside bin/"
+}
+
+sha() {
+  if [ "$SHA" = sha256sum ]; then sha256sum; else shasum -a 256; fi | cut -d' ' -f1
+}
+
+size() {
+  wc -c < "$1" | tr -d ' '
+}
+
+human() {
+  awk -v b="$1" 'BEGIN {
+    if (b < 1024) printf "%d B", b
+    else if (b < 1048576) printf "%.1f KB", b / 1024
+    else printf "%.1f MB", b / 1048576 }'
+}
+
+valid_name() {
+  [[ "$1" =~ ^[a-z][a-z0-9_-]{0,31}$ ]]
+}
+
+# match PREFIX: counts the payloads whose hash starts with PREFIX.
+MATCH_N=0
+MATCH_1=""
+match() {
+  local m
+  MATCH_N=0
+  MATCH_1=""
+  for m in "$OBJ/$1"*.json; do
+    [ -e "$m" ] || continue
+    MATCH_N=$((MATCH_N + 1))
+    if [ "$MATCH_N" -eq 1 ]; then MATCH_1="$m"; fi
+  done
+}
+
+# short HASH: the shortest prefix of HASH that is unique in the store, six characters or more.
+short() {
+  local hash="$1" n=6
+  while [ "$n" -lt 64 ]; do
+    match "${hash:0:$n}"
+    [ "$MATCH_N" -le 1 ] && break
+    n=$((n + 1))
+  done
+  printf '%s\n' "${hash:0:$n}"
+}
+
+# name_of HASH: the first name that points at HASH, or nothing.
+name_of() {
+  local f target
+  for f in "$NAMES"/*; do
+    [ -f "$f" ] || continue
+    target=""
+    IFS= read -r target < "$f" || true
+    if [ "$target" = "$1" ]; then
+      printf '%s\n' "${f##*/}"
+      return 0
+    fi
+  done
+  return 0
+}
+
+# display HASH: what to call a payload in output. Its name if it has one, else its short hash.
+display() {
+  local n
+  n="$(name_of "$1")"
+  if [ -n "$n" ]; then printf '%s\n' "$n"; else short "$1"; fi
+}
+
+# resolve HANDLE: sets RHASH and RFILE, or exits with 2. Names are looked up before hash prefixes.
+# The handle is checked against a pattern before it is used in a path.
+RHASH=""
+RFILE=""
+resolve() {
+  local h="$1" target
+  if valid_name "$h" && [ -f "$NAMES/$h" ]; then
+    target=""
+    IFS= read -r target < "$NAMES/$h" || true
+    if [[ "$target" =~ ^[0-9a-f]{64}$ ]] && [ -f "$OBJ/$target.json" ]; then
+      RHASH="$target"
+      RFILE="$OBJ/$target.json"
+      return 0
+    fi
+    die 2 "the payload named $h is gone"
+  fi
+  if [[ "$h" =~ ^[0-9a-f]{4,64}$ ]]; then
+    match "$h"
+    [ "$MATCH_N" -ge 1 ] || die 2 "no payload matches $h"
+    [ "$MATCH_N" -eq 1 ] || die 2 "$h is ambiguous: $MATCH_N payloads match, use more characters"
+    RFILE="$MATCH_1"
+    RHASH="${RFILE##*/}"
+    RHASH="${RHASH%.json}"
+    return 0
+  fi
+  if valid_name "$h"; then die 2 "no payload matches $h"; fi
+  die 2 "not a valid handle"
+}
+
+# load_meta HASH: sets M_TIME, M_MIN (minified bytes) and M_LABEL.
+M_TIME=""
+M_MIN=""
+M_LABEL=""
+load_meta() {
+  local line="" rest
+  M_TIME=""
+  M_MIN=""
+  M_LABEL=""
+  if [ -r "$OBJ/$1.meta" ]; then
+    IFS= read -r line < "$OBJ/$1.meta" || true
+    M_TIME="${line%%"$TAB"*}"
+    rest="${line#*"$TAB"}"
+    M_MIN="${rest%%"$TAB"*}"
+    case "$rest" in
+      *"$TAB"*) M_LABEL="${rest#*"$TAB"}" ;;
+    esac
+  fi
+  is_uint "$M_MIN" || M_MIN="$(size "$OBJ/$1.json")"
+}
+
+# write_meta HASH TIME MINIFIED LABEL: writes the .meta line through a temporary file.
+write_meta() {
+  TMP2="$(mktemp "$OBJ/.tmp.XXXXXX")" || die 1 "cannot write to $OBJ"
+  printf '%s\t%s\t%s\n' "$2" "$3" "$4" > "$TMP2"
+  mv -f "$TMP2" "$OBJ/$1.meta" || die 1 "cannot write to $OBJ"
+  TMP2=""
+}
+
+# listing FILE DEPTH SAMPLE: the aligned path listing.
+listing() {
+  local rc
+  jq -r --argjson depth "$2" --argjson sample "$3" -f "$LIB/shape.jq" < "$1" | awk -F'\t' '
+    NF < 2 { note[++k] = $0; next }
+    { p[++n] = $1; t[n] = $2; x[n] = $3
+      if (length($1) > w1) w1 = length($1)
+      if (length($2) > w2) w2 = length($2) }
+    END {
+      if (w1 < 23) w1 = 23
+      if (w2 < 13) w2 = 13
+      wide = "%-" w1 "s  %-" w2 "s  %s\n"
+      narrow = "%-" w1 "s  %s\n"
+      for (i = 1; i <= n; i++) {
+        if (x[i] != "") printf wide, p[i], t[i], x[i]
+        else printf narrow, p[i], t[i]
+      }
+      for (i = 1; i <= k; i++) print note[i]
+    }'
+  rc="${PIPESTATUS[0]}"
+  [ "$rc" -eq 0 ] || die 1 "could not read the payload"
+}
+
+# card HASH DEPTH SAMPLE: the hand-over card, made to be pasted into a prompt.
+card() {
+  local d
+  need_lib shape.jq
+  load_meta "$1"
+  d="$(display "$1")"
+  printf 'ctx %s%s  %s  ~%s tokens minified\n' "$d" "${M_LABEL:+  $M_LABEL}" \
+    "$(human "$(size "$OBJ/$1.json")")" "$((M_MIN / 4))"
+  printf "read with: ctx get %s '<jq filter>'\n" "$d"
+  listing "$OBJ/$1.json" "$2" "$3"
+}
+
+usage() {
+  cat <<'EOF'
+ctx: large JSON stays on disk, you read slices through a handle
+ctx put [FILE] [--label TEXT] [--name NAME] [--card]  store JSON (stdin if no FILE), print the handle
+ctx card HANDLE   handle, read line and path listing, to paste into a prompt
+ctx shape HANDLE [--depth N] [--all]   every path with its type and sizes
+ctx get HANDLE [FILTER] [--table] [--raw] [--force]   jq filter result, minified
+ctx path HANDLE   payload file, for "$(ctx path HANDLE)"
+ctx ls            handle, size, tokens, time stored, label; newest first
+ctx rm HANDLE...  delete payloads
+HANDLE: a name, or 4 or more hex characters that match one payload.
+get: select rows, pick fields or aggregate in the filter. --table prints an array
+of objects as a header line and tab-separated rows, which costs fewer tokens.
+A result over CTX_MAX_BYTES (8000) prints nothing and exits 3: narrow the filter,
+or pass --force when the task needs every byte. --raw prints strings unquoted.
+shape and card read the first CTX_SHAPE_SAMPLE (1000) items of each array; --all reads all.
+put --card prints the card in place of the handle. NAME: a-z, then a-z 0-9 - _, 32 at most.
+exit: 0 ok, 1 bad input or filter, 2 bad handle, 3 over the limit, 64 usage
+store: CTX_HOME (~/.ctx)
+EOF
+}
+
+cmd_put() {
+  local label="" label_set=0 name="" name_set=0 doc_card=0 src="" src_set=0
+  local hash dest err min old now b
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --label | -l)
+        [ "$#" -ge 2 ] || die 64 "$1 needs a value"
+        label="$2"
+        label_set=1
+        shift 2
+        ;;
+      --name | -n)
+        [ "$#" -ge 2 ] || die 64 "$1 needs a value"
+        name="$2"
+        name_set=1
+        shift 2
+        ;;
+      --card)
+        doc_card=1
+        shift
+        ;;
+      -)
+        [ "$src_set" -eq 0 ] || die 64 "put takes one file"
+        src="-"
+        src_set=1
+        shift
+        ;;
+      -*) die 64 "unknown option for put (see ctx help)" ;;
+      *)
+        [ "$src_set" -eq 0 ] || die 64 "put takes one file"
+        src="$1"
+        src_set=1
+        shift
+        ;;
+    esac
+  done
+  [ "$src_set" -eq 1 ] || src="-"
+  if [ "$name_set" -eq 1 ]; then
+    valid_name "$name" || die 2 "not a valid name: a-z, then a-z 0-9 - _, 32 at most"
+  fi
+  # A label is one field of a tab-separated line.
+  label="$(printf '%s' "$label" | tr '\t\n\r' '   ')"
+
+  mkdir -p "$OBJ" "$NAMES" 2>/dev/null || die 1 "cannot create $CTX_HOME"
+  TMP1="$(mktemp "$OBJ/.tmp.XXXXXX")" || die 1 "cannot write to $OBJ"
+  if [ "$src" = "-" ]; then
+    cat > "$TMP1" || die 1 "cannot read standard input"
+  else
+    { [ -f "$src" ] && cat -- "$src" > "$TMP1"; } 2>/dev/null || die 1 "cannot read the file"
+  fi
+  hash="$(sha < "$TMP1")"
+  [[ "$hash" =~ ^[0-9a-f]{64}$ ]] || die 1 "could not hash the input"
+  dest="$OBJ/$hash.json"
+  if [ -f "$dest" ]; then
+    # Same bytes as a stored payload, so they are already known to be valid.
+    if [ "$label_set" -eq 1 ]; then
+      load_meta "$hash"
+      [ "$label" = "$M_LABEL" ] || write_meta "$hash" "$M_TIME" "$M_MIN" "$label"
+    fi
+  else
+    # `jq empty` accepts empty input and several values; this rejects both.
+    if ! err="$(jq -es 'length == 1' < "$TMP1" 2>&1 >/dev/null)"; then
+      err="$(printf '%s\n' "$err" | head -n 1 | sed 's/^jq: error (at <stdin>:[0-9]*): //; s/^jq: //')"
+      die 1 "input is not one JSON value${err:+: $err}"
+    fi
+    min="$(jq -c . < "$TMP1" | wc -c | tr -d ' ')"
+    now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    # Metadata goes in first, so a payload that can be seen always has its .meta.
+    write_meta "$hash" "$now" "$min" "$label"
+    mv -f "$TMP1" "$dest" || die 1 "cannot write to $OBJ"
+    TMP1=""
+  fi
+  if [ -n "$name" ]; then
+    old=""
+    if [ -f "$NAMES/$name" ]; then IFS= read -r old < "$NAMES/$name" || true; fi
+    if [ "$old" != "$hash" ]; then
+      TMP3="$(mktemp "$NAMES/.tmp.XXXXXX")" || die 1 "cannot write to $NAMES"
+      printf '%s\n' "$hash" > "$TMP3"
+      mv -f "$TMP3" "$NAMES/$name" || die 1 "cannot write to $NAMES"
+      TMP3=""
+      if [ -n "$old" ] && [ -f "$OBJ/$old.json" ]; then
+        printf 'ctx: name %s moved from %s\n' "$name" "$(short "$old")" >&2
+      fi
+    fi
+  fi
+  if [ "$doc_card" -eq 1 ]; then
+    card "$hash" 6 "$SAMPLE"
+    return 0
+  fi
+  if [ -n "$name" ]; then printf '%s\n' "$name"; else short "$hash"; fi
+  load_meta "$hash"
+  b="$(size "$dest")"
+  printf 'ctx: stored %s (~%s tokens minified)\n' "$(human "$b")" "$((M_MIN / 4))" >&2
+}
+
+# shape and card share their options.
+cmd_shape() {
+  local which="$1" depth=6 sample="$SAMPLE" h="" h_set=0
+  shift
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --depth | -d)
+        [ "$#" -ge 2 ] || die 64 "$1 needs a value"
+        depth="$2"
+        shift 2
+        ;;
+      --all)
+        sample=1000000000
+        shift
+        ;;
+      -*) die 64 "unknown option for $which (see ctx help)" ;;
+      *)
+        [ "$h_set" -eq 0 ] || die 64 "$which takes one handle"
+        h="$1"
+        h_set=1
+        shift
+        ;;
+    esac
+  done
+  [ "$h_set" -eq 1 ] || die 64 "usage: ctx $which HANDLE [--depth N] [--all]"
+  is_uint "$depth" || die 64 "--depth needs a whole number"
+  resolve "$h"
+  if [ "$which" = card ]; then
+    card "$RHASH" "$depth" "$sample"
+    return 0
+  fi
+  need_lib shape.jq
+  load_meta "$RHASH"
+  printf '%s  %s  ~%s tokens minified%s\n' "$(display "$RHASH")" "$(human "$(size "$RFILE")")" \
+    "$((M_MIN / 4))" "${M_LABEL:+  $M_LABEL}"
+  listing "$RFILE" "$depth" "$sample"
+}
+
+cmd_get() {
+  local force=0 raw=0 table=0 h="" filter="." npos=0 opts_done=0 out b
+  while [ "$#" -gt 0 ]; do
+    if [ "$opts_done" -eq 0 ]; then
+      case "$1" in
+        --force | -f) force=1; shift; continue ;;
+        --raw | -r) raw=1; shift; continue ;;
+        --table | -t) table=1; shift; continue ;;
+        --) opts_done=1; shift; continue ;;
+      esac
+    fi
+    # Anything else after the handle is the filter, even when it starts with a dash.
+    if [ "$npos" -eq 0 ]; then
+      case "$1" in
+        -*) [ "$opts_done" -eq 1 ] || die 64 "unknown option for get (see ctx help)" ;;
+      esac
+      h="$1"
+    elif [ "$npos" -eq 1 ]; then
+      filter="$1"
+    else
+      die 64 "get takes one handle and one filter"
+    fi
+    npos=$((npos + 1))
+    shift
+  done
+  [ "$npos" -ge 1 ] || die 64 "usage: ctx get HANDLE [FILTER] [--table] [--raw] [--force]"
+  resolve "$h"
+  TMP1="$(mktemp "${TMPDIR:-/tmp}/ctx.XXXXXX")" || die 1 "cannot create a temporary file"
+  TMP2="$(mktemp "${TMPDIR:-/tmp}/ctx.XXXXXX")" || die 1 "cannot create a temporary file"
+  out="$TMP1"
+  # The filter is one argument after `--`. The payload comes on stdin, so jq's
+  # messages say <stdin> and not the long file path.
+  if [ "$raw" -eq 1 ] && [ "$table" -eq 0 ]; then
+    jq -c -r -- "$filter" < "$RFILE" > "$TMP1" 2> "$TMP2"
+  else
+    jq -c -- "$filter" < "$RFILE" > "$TMP1" 2> "$TMP2"
+  fi
+  if [ "$?" -ne 0 ]; then
+    sed 's/^jq: /ctx: /' "$TMP2" >&2
+    exit 1
+  fi
+  if [ "$table" -eq 1 ]; then
+    need_lib table.jq
+    TMP3="$(mktemp "${TMPDIR:-/tmp}/ctx.XXXXXX")" || die 1 "cannot create a temporary file"
+    if ! jq -r -s -f "$LIB/table.jq" < "$TMP1" > "$TMP3" 2> "$TMP2"; then
+      sed 's/^jq: /ctx: /' "$TMP2" >&2
+      exit 1
+    fi
+    out="$TMP3"
+  fi
+  b="$(size "$out")"
+  if [ "$b" -gt "$MAX" ] && [ "$force" -eq 0 ]; then
+    printf 'ctx: result is %s bytes (~%s tokens), over the %s-byte limit. Narrow the filter (select rows, pick fields, or aggregate), or pass --force to print it anyway.\n' \
+      "$b" "$((b / 4))" "$MAX" >&2
+    exit 3
+  fi
+  cat "$out"
+}
+
+cmd_path() {
+  [ "$#" -eq 1 ] || die 64 "usage: ctx path HANDLE"
+  resolve "$1"
+  printf '%s\n' "$RFILE"
+}
+
+cmd_ls() {
+  local f hash
+  [ "$#" -eq 0 ] || die 64 "usage: ctx ls"
+  for f in "$OBJ"/*.json; do
+    [ -f "$f" ] || continue
+    hash="${f##*/}"
+    hash="${hash%.json}"
+    load_meta "$hash"
+    printf '%s\t%s\t~%s tokens\t%s\t%s\n' "$(display "$hash")" "$(human "$(size "$f")")" \
+      "$((M_MIN / 4))" "$M_TIME" "$M_LABEL"
+  done | sort -t "$TAB" -k4,4r -k1,1
+}
+
+cmd_rm() {
+  local h f target
+  [ "$#" -ge 1 ] || die 64 "usage: ctx rm HANDLE..."
+  for h in "$@"; do
+    resolve "$h"
+    rm -f "$RFILE" "$OBJ/$RHASH.meta" || die 1 "cannot delete from $OBJ"
+    for f in "$NAMES"/*; do
+      [ -f "$f" ] || continue
+      target=""
+      IFS= read -r target < "$f" || true
+      if [ "$target" = "$RHASH" ]; then rm -f "$f"; fi
+    done
+  done
+}
+
+cmd="${1:-help}"
+[ "$#" -gt 0 ] && shift
+case "$cmd" in
+  help | -h | --help)
+    usage
+    exit 0
+    ;;
+  put | card | shape | get | path | ls | rm) ;;
+  *) die 64 "unknown command (see ctx help)" ;;
+esac
+startup_check
+case "$cmd" in
+  put) cmd_put "$@" ;;
+  card) cmd_shape card "$@" ;;
+  shape) cmd_shape shape "$@" ;;
+  get) cmd_get "$@" ;;
+  path) cmd_path "$@" ;;
+  ls) cmd_ls "$@" ;;
+  rm) cmd_rm "$@" ;;
+esac

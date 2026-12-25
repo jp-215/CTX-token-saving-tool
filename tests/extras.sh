@@ -1,0 +1,197 @@
+#!/usr/bin/env bash
+# Black-box tests for behavior that tests/acceptance.sh does not cover:
+# the startup checks, usage errors, ls order, and changes 1, 5, 6 and 7 from
+# "Further token savings" in SPEC.md (card, table output, help, named handles).
+# They run against whichever `ctx` is first on PATH:
+#
+#   PATH="$PWD/bin:$PATH" tests/extras.sh
+#
+# The prototype is expected to fail most of these. Exits 0 when every test passes.
+set -u
+
+command -v ctx >/dev/null 2>&1 || { echo "extras: ctx is not on PATH" >&2; exit 2; }
+command -v jq >/dev/null 2>&1 || { echo "extras: jq is not on PATH" >&2; exit 2; }
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+export CTX_HOME="$WORK/store"
+unset CTX_MAX_BYTES CTX_SHAPE_SAMPLE
+cd "$WORK" || exit 2
+TAB="$(printf '\t')"
+
+pass=0
+fail=0
+ok()  { pass=$((pass + 1)); printf 'ok    %s\n' "$1"; }
+bad() { fail=$((fail + 1)); printf 'FAIL  %s\n        %s\n' "$1" "$2"; }
+eq()  { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "expected [$2] but got [$3]"; fi; }
+run() { OUT="$("$@" 2>"$WORK/stderr")"; RC=$?; ERR="$(cat "$WORK/stderr")"; }
+has() { if printf '%s\n' "$OUT" | grep -Eq -- "$2"; then ok "$1"; else bad "$1" "no line matched /$2/"; fi; }
+hasnt() { if printf '%s\n' "$OUT" | grep -Eq -- "$2"; then bad "$1" "a line matched /$2/"; else ok "$1"; fi; }
+errhas() { if printf '%s\n' "$ERR" | grep -Eq -- "$2"; then ok "$1"; else bad "$1" "stderr was [$ERR]"; fi; }
+stored() { ctx ls 2>/dev/null | grep -c .; }
+
+jq -n '{
+  project: {id: "p_81", name: "Apollo", owner: "dana"},
+  tasks: [range(1; 201) | . as $i | {
+      id: $i,
+      title: "Task \($i)",
+      status: (["open", "in_progress", "blocked", "done"] | .[$i % 4]),
+      assignee: (["dana", "lee", "priya", "sam", null] | .[$i % 5]),
+      tags: (["infra", "frontend", "api"] | .[0:($i % 4)]),
+      estimate_hours: ([1, 2, 4, 8, 16] | .[$i % 5]),
+      description: "Acceptance criteria and background notes for this task, a sentence or two of plain text."
+    } + (if $i % 10 == 0 then {due: "2027-01-15"} else {} end)],
+  updated_at: "2026-12-20T18:04:00Z"
+}' > sample.json
+
+echo "# startup checks"
+mkdir fakebin
+printf '#!/bin/sh\necho jq-1.6\n' > fakebin/jq
+chmod +x fakebin/jq
+OLDPATH="$PATH"
+PATH="$WORK/fakebin:$PATH"
+run ctx put sample.json
+PATH="$OLDPATH"
+eq "jq older than 1.7 is refused with exit 1" 1 "$RC"
+eq "jq older than 1.7 prints nothing on stdout" "" "$OUT"
+errhas "the refusal names the required jq version" '1\.7'
+eq "jq older than 1.7 stores nothing" 0 "$(stored)"
+
+echo "# usage errors"
+run ctx put --no-such-option sample.json
+eq "an unknown put option exits 64" 64 "$RC"
+run ctx shape
+eq "shape without a handle exits 64" 64 "$RC"
+run ctx get
+eq "get without a handle exits 64" 64 "$RC"
+run ctx rm
+eq "rm without a handle exits 64" 64 "$RC"
+run ctx put sample.json --label
+eq "an option without its value exits 64" 64 "$RC"
+eq "usage errors store nothing" 0 "$(stored)"
+
+echo "# help (change 6)"
+run ctx help
+for c in put card shape get path ls rm; do
+  has "help describes $c" "^ctx $c( |$)"
+done
+has "help mentions --table" '--table'
+has "help mentions --force" '--force'
+has "help mentions --name" '--name'
+has "help lists the exit codes" '64'
+n="$(printf '%s' "$OUT" | wc -c | tr -d ' ')"
+if [ "$n" -le 1600 ]; then ok "help stays under 1600 bytes"; else bad "help stays under 1600 bytes" "help is $n bytes"; fi
+S="$HERE/../snippet.md"
+if [ -f "$S" ] && [ "$(wc -c < "$S" | tr -d ' ')" -le 400 ] && grep -q 'ctx help' "$S"; then
+  ok "snippet.md is at most 400 bytes and points to ctx help"
+else
+  bad "snippet.md is at most 400 bytes and points to ctx help" "missing, too long, or no mention of ctx help"
+fi
+
+echo "# labels and ls order"
+run ctx put sample.json --label "sample export"
+H="$OUT"
+errhas "put reports the stored size on stderr" '^ctx: stored '
+printf '{"later":true}' > later.json
+sleep 1
+L="$(ctx put later.json --label "later one" 2>/dev/null)"
+run ctx ls
+eq "ls prints the newest payload first" "$L" "$(printf '%s\n' "$OUT" | head -1 | cut -f1)"
+eq "ls lines have five tab-separated fields" 5 "$(printf '%s\n' "$OUT" | head -1 | awk -F'\t' '{print NF}')"
+run ctx shape "$H"
+has "the shape header shows the label" "^$H .*sample export"
+P="$(ctx path "$L" 2>/dev/null)"
+run ctx rm "$L"
+if [ ! -e "$P" ] && [ ! -e "${P%.json}.meta" ]; then
+  ok "rm removes both files of a payload"
+else
+  bad "rm removes both files of a payload" "files remain beside [$P]"
+fi
+
+echo "# named handles (change 7)"
+run ctx put sample.json --name sprint
+eq "put --name exits 0" 0 "$RC"
+eq "put --name prints the name as the handle" "sprint" "$OUT"
+eq "naming existing content stores nothing new" 1 "$(stored)"
+run ctx get sprint '.project.name' --raw
+eq "get resolves a name" "Apollo" "$OUT"
+run ctx path sprint
+eq "path resolves a name" "$(ctx path "$H" 2>/dev/null)" "$OUT"
+run ctx ls
+has "ls shows the name in place of the hash" "^sprint$TAB"
+run ctx shape sprint
+has "the shape header starts with the name" '^sprint '
+for bad_name in Sprint 9lives 'a/b' '../x' 'has space' abcdefghijklmnopqrstuvwxyzabcdefg; do
+  run ctx put later.json --name "$bad_name"
+  eq "put --name rejects [$bad_name] with exit 2" 2 "$RC"
+done
+eq "a rejected name stores nothing" 1 "$(stored)"
+run ctx get nosuchname
+eq "an unknown name exits 2" 2 "$RC"
+# A name that is also valid hex is looked up as a name first. Names start with a
+# letter, so find a payload whose hash does too.
+printf '{"n":369}' > c1.json
+C1="$(ctx put c1.json 2>/dev/null)"
+X=""
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+  printf '{"x":%d}' "$i" > x.json
+  X="$(ctx put x.json 2>/dev/null)"
+  case "$X" in [a-f]*) break ;; esac
+  ctx rm "$X" 2>/dev/null
+done
+run ctx put later.json --name "${X:0:4}"
+run ctx get "${X:0:4}" '.later'
+eq "a name is looked up before hash prefixes" "true" "$OUT"
+ctx rm "$X" "${X:0:4}" 2>/dev/null
+run ctx put c1.json --name sprint
+run ctx get sprint '.n'
+eq "putting other content under a name moves the name" 369 "$OUT"
+run ctx rm sprint
+eq "rm by name exits 0" 0 "$RC"
+run ctx get sprint
+eq "a name whose payload was removed exits 2" 2 "$RC"
+
+echo "# hand-over card (change 1)"
+run ctx put sample.json --name sprint --label "Apollo task export" --card
+eq "put --card exits 0" 0 "$RC"
+eq "the card starts with the handle and label" "ctx sprint  Apollo task export" "$(printf '%s\n' "$OUT" | head -1 | cut -c1-30)"
+has "the card header gives the size and token estimate" '^ctx sprint .* KB  ~[0-9]+ tokens minified$'
+eq "the second card line says how to read" "read with: ctx get sprint '<jq filter>'" "$(printf '%s\n' "$OUT" | sed -n 2p)"
+has "the card carries the path listing" '^\.tasks\[\]\.due +string +in 20 of 200( |$)'
+CARD="$OUT"
+run ctx card sprint
+eq "ctx card prints the same card" "$CARD" "$OUT"
+run ctx card "$H"
+eq "ctx card accepts a hash handle" 0 "$RC"
+run ctx card zzzzzz
+eq "ctx card on an unknown handle exits 2" 2 "$RC"
+run ctx put c1.json --card
+has "a card for an unnamed payload uses the hash handle" "^ctx $C1 "
+
+echo "# table output (change 5)"
+run ctx get sprint '[.tasks[] | select(.id <= 2) | {id, title}]' --table
+eq "get --table exits 0" 0 "$RC"
+eq "get --table prints a header and tab-separated rows" "$(printf 'id\ttitle\n1\tTask 1\n2\tTask 2')" "$OUT"
+run ctx get sprint '.tasks[] | select(.id <= 2) | {id, title}' --table
+eq "get --table also takes a stream of objects" "$(printf 'id\ttitle\n1\tTask 1\n2\tTask 2')" "$OUT"
+run ctx get sprint '[.tasks[] | select(.id == 10 or .id == 11) | {id, due, tags}]' --table
+eq "missing keys are empty cells and nested values stay JSON" "$(printf 'id\tdue\ttags\n10\t2027-01-15\t["infra","frontend"]\n11\t\t["infra","frontend","api"]')" "$OUT"
+run ctx get sprint '.project.name' --table
+eq "get --table leaves a non-table result as JSON" '"Apollo"' "$OUT"
+run ctx get sprint '.tasks[0:2] | map(.id)' --table
+eq "get --table leaves an array of scalars as JSON" '[1,2]' "$OUT"
+run ctx get sprint '[.tasks[] | {id, title}]'
+eq "JSON stays the default" "$(jq -c '[.tasks[] | {id, title}]' sample.json)" "$OUT"
+run ctx get sprint '.tasks' --table
+eq "a table over the limit exits 3" 3 "$RC"
+eq "a table over the limit prints nothing on stdout" "" "$OUT"
+run ctx get sprint '.tasks' --table --force
+eq "--force prints a table over the limit" 201 "$(printf '%s\n' "$OUT" | grep -c .)"
+printf '[{"id":9007199254740993,"t":"a\\tb"}]' > big.json
+B="$(ctx put big.json 2>/dev/null)"
+run ctx get "$B" --table
+eq "a table keeps large integers and escapes tabs" "$(printf 'id\tt\n9007199254740993\ta\\tb')" "$OUT"
+
+printf '\n%d passed, %d failed\n' "$pass" "$fail"
+[ "$fail" -eq 0 ]
