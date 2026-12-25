@@ -444,5 +444,14 @@ eq "help works when the store cannot be created" 0 "$RC"
 eq "help prints nothing on stderr when the store cannot be created" "" "$ERR"
 export CTX_HOME="$MAIN"
 
+echo "# paths under a top-level array"
+O="$(ctx put odd.json 2>/dev/null)"
+run ctx shape "$O"
+has "items of a top-level array are listed as .[]" '^\.\[\] +object$'
+has "paths under a top-level array are valid jq" '^\.\[\]\.v +string$'
+hasnt "no path starts with a bare bracket" '^\['
+run ctx card "$O"
+has "the card lists a top-level array the same way" '^\.\[\]\.v +string +1\.2\.3\|1\.2$'
+
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

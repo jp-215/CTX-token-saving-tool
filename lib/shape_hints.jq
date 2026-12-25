@@ -25,7 +25,7 @@ reduce walkp(""; null; 0) as [$p, $parent, $t, $n, $cut, $h] ({};
 | . as $all
 | (to_entries[]
    | .key as $p | .value as $v
-   | [ (if $p == "" then "." else $p end),
+   | [ (if $p == "" then "." elif $p[0:1] == "[" then "." + $p else $p end),
        ($v.types | keys | join("|")),
        ([ (if $v.hi == null then empty elif $v.lo == $v.hi then "x\($v.hi)" else "x\($v.lo)..\($v.hi)" end),
           (if $v.parent != null and $v.count < ($all[$v.parent].types.object // 0)
