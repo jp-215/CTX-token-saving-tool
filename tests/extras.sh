@@ -296,5 +296,68 @@ has "an object preview lists its top-level paths" '^\.tasks +array +x200( |$)'
 hasnt "an object preview stops at the top level" '^\.tasks\[\]'
 ctx rm "$R" "$R2" 2>/dev/null
 
+echo "# ctx auto (change 2)"
+run ctx help
+has "help describes auto" '^ctx auto( |$)'
+if grep -q 'ctx auto' "$S"; then ok "snippet.md mentions ctx auto"; else bad "snippet.md mentions ctx auto" "no mention"; fi
+# same NAME FILE: passes when ctx auto printed FILE byte for byte, with exit 0 and nothing stored
+same() {
+  if [ "$RC" -eq 0 ] && cmp -s auto.out "$2" && [ "$(stored)" = "$before" ]; then ok "$1"
+  else bad "$1" "exit $RC, $(wc -c < auto.out | tr -d ' ') bytes out, $(stored) stored"; fi
+}
+auto() { ctx auto "$@" > auto.out 2> auto.err; RC=$?; OUT="$(cat auto.out)"; ERR="$(cat auto.err)"; }
+before="$(stored)"
+printf '{"a":1}' > small.json
+auto < small.json
+same "auto passes small JSON through unchanged" small.json
+: > none.txt
+auto < none.txt
+same "auto passes empty input through" none.txt
+{ i=0; while [ "$i" -lt 200 ]; do printf 'line %d of plain text\n' "$i"; i=$((i + 1)); done; printf 'no newline at the end'; } > text.txt
+auto < text.txt
+same "auto passes large text through unchanged" text.txt
+eq "auto prints nothing on stderr for text" "" "$ERR"
+{ cat sample.json; cat sample.json; } > twice.json
+auto < twice.json
+same "auto passes two concatenated JSON values through" twice.json
+{ printf 'Fetching...\n'; cat sample.json; } > noisy.txt
+auto < noisy.txt
+same "auto passes JSON with a text line before it through" noisy.txt
+CTX_AUTO_BYTES=1000000 auto < sample.json
+same "CTX_AUTO_BYTES raises the threshold" sample.json
+jq -c '{items: .tasks}' sample.json > out.json
+auto < out.json
+eq "auto exits 0 for large JSON" 0 "$RC"
+eq "auto stores large JSON" "$((before + 1))" "$(stored)"
+eq "auto prints nothing on stderr for large JSON" "" "$ERR"
+has "auto prints the card in place of large JSON" '^ctx [0-9a-f]{6,64}  [0-9.]+ KB  ~[0-9]+ tokens minified$'
+A="$(printf '%s\n' "$OUT" | head -1 | cut -d' ' -f2)"
+eq "the card from auto says how to read" "read with: ctx get $A '<jq filter>'" "$(printf '%s\n' "$OUT" | sed -n 2p)"
+has "the card from auto carries the listing" '^\.items +array +x200( |$)'
+if cmp -s "$(ctx path "$A" 2>/dev/null)" out.json; then ok "auto stores the exact bytes"; else bad "auto stores the exact bytes" "payload differs"; fi
+auto --label "task list" --name tasklist < out.json
+eq "auto --name and --label head the card" "ctx tasklist  task list  " "$(printf '%s\n' "$OUT" | head -1 | cut -c1-25)"
+run ctx get tasklist '.items | length'
+eq "a name given to auto resolves" 200 "$OUT"
+printf '{"a":[1,2,3,4,5]}' > tiny.json
+before="$(stored)"
+CTX_AUTO_BYTES=17 auto < tiny.json
+same "input of exactly CTX_AUTO_BYTES passes through" tiny.json
+CTX_AUTO_BYTES=16 auto < tiny.json
+has "input one byte over CTX_AUTO_BYTES is stored" '^ctx [0-9a-f]{6,64}  17 B '
+eq "the lowered threshold stored one payload" "$((before + 1))" "$(stored)"
+before="$(stored)"
+CTX_HOME="$WORK/small.json/store" auto < out.json
+same "auto passes its input through when the store cannot be written" out.json
+auto --no-such-option < out.json
+eq "an unknown auto option exits 64" 64 "$RC"
+auto extra.json < out.json
+eq "auto takes no file argument" 64 "$RC"
+auto --name Bad < out.json
+eq "auto rejects a bad name with exit 2" 2 "$RC"
+eq "auto with a bad name prints nothing on stdout" "" "$OUT"
+CTX_AUTO_BYTES=lots auto < out.json
+eq "a CTX_AUTO_BYTES that is not a number exits 64" 64 "$RC"
+
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

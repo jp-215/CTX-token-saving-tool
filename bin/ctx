@@ -12,7 +12,8 @@ TAB="$(printf '\t')"
 TMP1=""
 TMP2=""
 TMP3=""
-trap 'rm -f "$TMP1" "$TMP2" "$TMP3"' EXIT
+TMP4=""
+trap 'rm -f "$TMP1" "$TMP2" "$TMP3" "$TMP4"' EXIT
 
 die() {
   local code="$1"
@@ -276,7 +277,8 @@ usage() {
   cat <<'EOF'
 ctx: large JSON stays on disk, you read slices through a handle
 ctx put [FILE] [--label TEXT] [--name NAME] [--card]  store JSON (stdin if no FILE), print the handle
-ctx card HANDLE   handle, read line and path listing with value hints, to paste into a prompt
+ctx auto [--label TEXT] [--name NAME]  in a pipe: stores JSON over CTX_AUTO_BYTES (2000) and prints its card, passes other input through
+ctx card HANDLE   handle, read line and paths with value hints, to paste into a prompt
 ctx shape HANDLE [--depth N] [--all] [--hints]   every path with its type and sizes
 ctx get HANDLE [FILTER] [--table] [--preview] [--raw] [--force]   jq filter result, minified
 ctx path HANDLE   payload file, for "$(ctx path HANDLE)"
@@ -286,12 +288,12 @@ HANDLE: a name, or 4 or more hex characters that match one payload.
 get: select rows, pick fields or aggregate in the filter. --table prints an array
 of objects as a header line and tab-separated rows, which costs fewer tokens.
 A result over CTX_MAX_BYTES (8000) prints nothing and exits 3: narrow the filter,
-or pass --force when the task needs every byte. With --preview or CTX_PREVIEW=1 it
-prints the row count, 5 rows and a handle for the saved result, and still exits 3.
+or pass --force for every byte. With --preview or CTX_PREVIEW=1 it prints the row
+count, 5 rows and a handle for the saved result, and still exits 3.
 --raw prints strings unquoted.
---hints lists a field's values when it has 6 or fewer short ones, and the range of other numbers.
+--hints lists the values of fields with 6 or fewer short ones, and number ranges.
 shape and card read the first CTX_SHAPE_SAMPLE (1000) items of each array; --all reads all.
-put --card prints the card in place of the handle. NAME: a-z, then a-z 0-9 - _, 32 at most.
+put --card prints the card, not the handle. NAME: a-z, then a-z 0-9 - _, 32 at most.
 exit: 0 ok, 1 bad input or filter, 2 bad handle, 3 over the limit, 64 usage
 store: CTX_HOME (~/.ctx)
 EOF
@@ -369,6 +371,51 @@ cmd_put() {
   load_meta "$hash"
   b="$(size "$dest")"
   printf 'ctx: stored %s (~%s tokens minified)\n' "$(human "$b")" "$((M_MIN / 4))" >&2
+}
+
+# auto: a pipe filter. JSON over the threshold is stored and its card printed.
+# Everything else goes through byte for byte.
+cmd_auto() {
+  local label="" label_set=0 name="" name_set=0 limit="${CTX_AUTO_BYTES:-2000}" out
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --label | -l)
+        [ "$#" -ge 2 ] || die 64 "$1 needs a value"
+        label="$2"
+        label_set=1
+        shift 2
+        ;;
+      --name | -n)
+        [ "$#" -ge 2 ] || die 64 "$1 needs a value"
+        name="$2"
+        name_set=1
+        shift 2
+        ;;
+      -*) die 64 "unknown option for auto (see ctx help)" ;;
+      *) die 64 "usage: command | ctx auto [--label TEXT] [--name NAME]" ;;
+    esac
+  done
+  is_uint "$limit" || die 64 "CTX_AUTO_BYTES must be a whole number"
+  if [ "$name_set" -eq 1 ]; then
+    valid_name "$name" || die 2 "not a valid name: a-z, then a-z 0-9 - _, 32 at most"
+  fi
+  TMP4="$(mktemp "${TMPDIR:-/tmp}/ctx.XXXXXX")" || die 1 "cannot create a temporary file"
+  cat > "$TMP4" || die 1 "cannot read standard input"
+  if [ "$(size "$TMP4")" -gt "$limit" ]; then
+    # put runs in a subshell, so input it rejects, or a store that cannot be
+    # written, falls back to passing the input through.
+    if out="$(
+      trap 'rm -f "$TMP1" "$TMP2" "$TMP3"' EXIT
+      set -- "$TMP4" --card
+      [ "$label_set" -eq 1 ] && set -- "$@" --label "$label"
+      [ "$name_set" -eq 1 ] && set -- "$@" --name "$name"
+      cmd_put "$@" 2>/dev/null
+    )"; then
+      printf '%s\n' "$out"
+      return 0
+    fi
+  fi
+  cat "$TMP4"
 }
 
 # shape and card share their options.
@@ -550,12 +597,13 @@ case "$cmd" in
     usage
     exit 0
     ;;
-  put | card | shape | get | path | ls | rm) ;;
+  put | auto | card | shape | get | path | ls | rm) ;;
   *) die 64 "unknown command (see ctx help)" ;;
 esac
 startup_check
 case "$cmd" in
   put) cmd_put "$@" ;;
+  auto) cmd_auto "$@" ;;
   card) cmd_shape card "$@" ;;
   shape) cmd_shape shape "$@" ;;
   get) cmd_get "$@" ;;
