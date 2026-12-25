@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Black-box tests for behavior that tests/acceptance.sh does not cover:
-# the startup checks, usage errors, ls order, and changes 1, 5, 6 and 7 from
-# "Further token savings" in SPEC.md (card, table output, help, named handles).
+# the startup checks, usage errors, ls order, and the eight changes from
+# "Further token savings" in SPEC.md (card, ctx auto, preview, value hints,
+# table output, help, named handles, usage log and stats).
 # They run against whichever `ctx` is first on PATH:
 #
 #   PATH="$PWD/bin:$PATH" tests/extras.sh
