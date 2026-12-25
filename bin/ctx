@@ -240,13 +240,45 @@ card() {
   listing "$OBJ/$1.json" "$2" "$3" shape_hints.jq
 }
 
+# store LABEL RELABEL: stores the candidate payload in $TMP1, a file in $OBJ, and sets S_HASH.
+# Content that is already stored keeps its label unless RELABEL is 1.
+S_HASH=""
+store() {
+  local label hash dest err min now
+  # A label is one field of a tab-separated line.
+  label="$(printf '%s' "$1" | tr '\t\n\r' '   ')"
+  hash="$(sha < "$TMP1")"
+  [[ "$hash" =~ ^[0-9a-f]{64}$ ]] || die 1 "could not hash the input"
+  dest="$OBJ/$hash.json"
+  if [ -f "$dest" ]; then
+    # Same bytes as a stored payload, so they are already known to be valid.
+    if [ "$2" -eq 1 ]; then
+      load_meta "$hash"
+      [ "$label" = "$M_LABEL" ] || write_meta "$hash" "$M_TIME" "$M_MIN" "$label"
+    fi
+  else
+    # `jq empty` accepts empty input and several values; this rejects both.
+    if ! err="$(jq -es 'length == 1' < "$TMP1" 2>&1 >/dev/null)"; then
+      err="$(printf '%s\n' "$err" | head -n 1 | sed 's/^jq: error (at <stdin>:[0-9]*): //; s/^jq: //')"
+      die 1 "input is not one JSON value${err:+: $err}"
+    fi
+    min="$(jq -c . < "$TMP1" | wc -c | tr -d ' ')"
+    now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    # Metadata goes in first, so a payload that can be seen always has its .meta.
+    write_meta "$hash" "$now" "$min" "$label"
+    mv -f "$TMP1" "$dest" || die 1 "cannot write to $OBJ"
+    TMP1=""
+  fi
+  S_HASH="$hash"
+}
+
 usage() {
   cat <<'EOF'
 ctx: large JSON stays on disk, you read slices through a handle
 ctx put [FILE] [--label TEXT] [--name NAME] [--card]  store JSON (stdin if no FILE), print the handle
 ctx card HANDLE   handle, read line and path listing with value hints, to paste into a prompt
 ctx shape HANDLE [--depth N] [--all] [--hints]   every path with its type and sizes
-ctx get HANDLE [FILTER] [--table] [--raw] [--force]   jq filter result, minified
+ctx get HANDLE [FILTER] [--table] [--preview] [--raw] [--force]   jq filter result, minified
 ctx path HANDLE   payload file, for "$(ctx path HANDLE)"
 ctx ls            handle, size, tokens, time stored, label; newest first
 ctx rm HANDLE...  delete payloads
@@ -254,7 +286,9 @@ HANDLE: a name, or 4 or more hex characters that match one payload.
 get: select rows, pick fields or aggregate in the filter. --table prints an array
 of objects as a header line and tab-separated rows, which costs fewer tokens.
 A result over CTX_MAX_BYTES (8000) prints nothing and exits 3: narrow the filter,
-or pass --force when the task needs every byte. --raw prints strings unquoted.
+or pass --force when the task needs every byte. With --preview or CTX_PREVIEW=1 it
+prints the row count, 5 rows and a handle for the saved result, and still exits 3.
+--raw prints strings unquoted.
 --hints lists a field's values when it has 6 or fewer short ones, and the range of other numbers.
 shape and card read the first CTX_SHAPE_SAMPLE (1000) items of each array; --all reads all.
 put --card prints the card in place of the handle. NAME: a-z, then a-z 0-9 - _, 32 at most.
@@ -265,7 +299,7 @@ EOF
 
 cmd_put() {
   local label="" label_set=0 name="" name_set=0 doc_card=0 src="" src_set=0
-  local hash dest err min old now b
+  local hash dest old b
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --label | -l)
@@ -303,8 +337,6 @@ cmd_put() {
   if [ "$name_set" -eq 1 ]; then
     valid_name "$name" || die 2 "not a valid name: a-z, then a-z 0-9 - _, 32 at most"
   fi
-  # A label is one field of a tab-separated line.
-  label="$(printf '%s' "$label" | tr '\t\n\r' '   ')"
 
   mkdir -p "$OBJ" "$NAMES" 2>/dev/null || die 1 "cannot create $CTX_HOME"
   TMP1="$(mktemp "$OBJ/.tmp.XXXXXX")" || die 1 "cannot write to $OBJ"
@@ -313,28 +345,9 @@ cmd_put() {
   else
     { [ -f "$src" ] && cat -- "$src" > "$TMP1"; } 2>/dev/null || die 1 "cannot read the file"
   fi
-  hash="$(sha < "$TMP1")"
-  [[ "$hash" =~ ^[0-9a-f]{64}$ ]] || die 1 "could not hash the input"
+  store "$label" "$label_set"
+  hash="$S_HASH"
   dest="$OBJ/$hash.json"
-  if [ -f "$dest" ]; then
-    # Same bytes as a stored payload, so they are already known to be valid.
-    if [ "$label_set" -eq 1 ]; then
-      load_meta "$hash"
-      [ "$label" = "$M_LABEL" ] || write_meta "$hash" "$M_TIME" "$M_MIN" "$label"
-    fi
-  else
-    # `jq empty` accepts empty input and several values; this rejects both.
-    if ! err="$(jq -es 'length == 1' < "$TMP1" 2>&1 >/dev/null)"; then
-      err="$(printf '%s\n' "$err" | head -n 1 | sed 's/^jq: error (at <stdin>:[0-9]*): //; s/^jq: //')"
-      die 1 "input is not one JSON value${err:+: $err}"
-    fi
-    min="$(jq -c . < "$TMP1" | wc -c | tr -d ' ')"
-    now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    # Metadata goes in first, so a payload that can be seen always has its .meta.
-    write_meta "$hash" "$now" "$min" "$label"
-    mv -f "$TMP1" "$dest" || die 1 "cannot write to $OBJ"
-    TMP1=""
-  fi
   if [ -n "$name" ]; then
     old=""
     if [ -f "$NAMES/$name" ]; then IFS= read -r old < "$NAMES/$name" || true; fi
@@ -401,13 +414,15 @@ cmd_shape() {
 }
 
 cmd_get() {
-  local force=0 raw=0 table=0 h="" filter="." npos=0 opts_done=0 out b
+  local force=0 raw=0 table=0 preview=0 h="" filter="." npos=0 opts_done=0 out b
+  [ "${CTX_PREVIEW:-}" = 1 ] && preview=1
   while [ "$#" -gt 0 ]; do
     if [ "$opts_done" -eq 0 ]; then
       case "$1" in
         --force | -f) force=1; shift; continue ;;
         --raw | -r) raw=1; shift; continue ;;
         --table | -t) table=1; shift; continue ;;
+        --preview | -p) preview=1; shift; continue ;;
         --) opts_done=1; shift; continue ;;
       esac
     fi
@@ -425,7 +440,7 @@ cmd_get() {
     npos=$((npos + 1))
     shift
   done
-  [ "$npos" -ge 1 ] || die 64 "usage: ctx get HANDLE [FILTER] [--table] [--raw] [--force]"
+  [ "$npos" -ge 1 ] || die 64 "usage: ctx get HANDLE [FILTER] [--table] [--preview] [--raw] [--force]"
   resolve "$h"
   TMP1="$(mktemp "${TMPDIR:-/tmp}/ctx.XXXXXX")" || die 1 "cannot create a temporary file"
   TMP2="$(mktemp "${TMPDIR:-/tmp}/ctx.XXXXXX")" || die 1 "cannot create a temporary file"
@@ -452,11 +467,46 @@ cmd_get() {
   fi
   b="$(size "$out")"
   if [ "$b" -gt "$MAX" ] && [ "$force" -eq 0 ]; then
+    if [ "$preview" -eq 1 ]; then
+      preview "$filter" "$raw"
+      exit 3
+    fi
     printf 'ctx: result is %s bytes (~%s tokens), over the %s-byte limit. Narrow the filter (select rows, pick fields, or aggregate), or pass --force to print it anyway.\n' \
       "$b" "$((b / 4))" "$MAX" >&2
     exit 3
   fi
   cat "$out"
+}
+
+# preview FILTER RAW: what an over-limit get prints with --preview. The whole result is saved
+# as a new payload, and its handle is printed with the row count and the first rows.
+# $TMP1 holds the result of FILTER on $RFILE.
+preview() {
+  local src n saved
+  need_lib preview.jq
+  src="$(display "$RHASH")"
+  if [ "$2" -eq 1 ]; then
+    # --raw output is not JSON, so run the filter again without it.
+    jq -c -- "$1" < "$RFILE" > "$TMP1" 2>/dev/null || die 1 "could not read the payload"
+  fi
+  rm -f "$TMP2" "$TMP3"
+  TMP2=""
+  TMP3="$TMP1"
+  TMP1="$(mktemp "$OBJ/.tmp.XXXXXX")" || die 1 "cannot write to $OBJ"
+  # One value is saved as it is. A stream of values is saved as an array.
+  jq -c -s 'if length == 1 then .[0] else . end' < "$TMP3" > "$TMP1" || die 1 "cannot write to $OBJ"
+  store "get $src: $(printf '%s' "$1" | cut -c1-60)" 0
+  saved="$OBJ/$S_HASH.json"
+  # Rows can be large too: show five, or one, or none, whichever fits the limit.
+  for n in 5 1 0; do
+    jq -r --argjson n "$n" --arg h "$(display "$S_HASH")" -f "$LIB/preview.jq" < "$saved" > "$TMP3" ||
+      die 1 "could not read the result"
+    [ "$(size "$TMP3")" -le "$MAX" ] && break
+  done
+  cat "$TMP3"
+  if jq -e 'type == "object"' < "$saved" >/dev/null 2>&1; then
+    listing "$saved" 1 "$SAMPLE" shape.jq | sed -n '2,21p'
+  fi
 }
 
 cmd_path() {

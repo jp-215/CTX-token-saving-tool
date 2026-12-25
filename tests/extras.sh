@@ -228,5 +228,73 @@ has "an empty string is shown quoted" '^\.?\[\]\.e +string +""\|q$'
 has "fractions and negatives sort as numbers" '^\.?\[\]\.f +number +-2\|1\.5$'
 ctx rm "$O" 2>/dev/null
 
+echo "# preview instead of refusal (change 3)"
+run ctx help
+has "help mentions --preview" '--preview'
+before="$(stored)"
+run ctx get sprint '.tasks'
+eq "without --preview an over-limit get still prints nothing" "" "$OUT"
+eq "without --preview an over-limit get still exits 3" 3 "$RC"
+eq "without --preview nothing is saved" "$before" "$(stored)"
+run ctx get sprint '.tasks' --preview
+eq "an over-limit get --preview exits 3" 3 "$RC"
+eq "a preview prints nothing on stderr" "" "$ERR"
+has "a preview starts with the row count and a handle" '^200 rows, showing 5\. Full result saved as ctx handle [0-9a-f]{6,64}\.$'
+eq "the count line comes first" 1 "$(printf '%s\n' "$OUT" | head -1 | grep -c '^200 rows')"
+eq "a preview shows the keys once" "$(printf 'id\ttitle\tstatus\tassignee\ttags\testimate_hours\tdescription')" "$(printf '%s\n' "$OUT" | sed -n 2p)"
+eq "a preview shows the first five rows" 7 "$(printf '%s\n' "$OUT" | grep -c .)"
+has "preview rows are tab-separated" "^1${TAB}Task 1${TAB}in_progress${TAB}lee${TAB}"
+PV="$OUT"
+R="$(printf '%s\n' "$OUT" | head -1 | sed 's/.*ctx handle \([0-9a-f]*\)\.$/\1/')"
+eq "a preview saves one new payload" "$((before + 1))" "$(stored)"
+run ctx get "$R" 'length'
+eq "the saved handle holds the full result" 200 "$OUT"
+run ctx get "$R" '.[199].title' --raw
+eq "the saved result can be narrowed further" "Task 200" "$OUT"
+run ctx ls
+has "the saved result is labelled with its source" "^$R$TAB.*get sprint: \.tasks$"
+run ctx get sprint '.tasks' --preview
+eq "the same preview twice prints the same thing" "$PV" "$OUT"
+eq "the same preview twice saves nothing new" "$((before + 1))" "$(stored)"
+run env CTX_PREVIEW=1 ctx get sprint '.tasks'
+eq "CTX_PREVIEW=1 turns the preview on" "$PV" "$OUT"
+eq "CTX_PREVIEW=1 still exits 3" 3 "$RC"
+run env CTX_PREVIEW=0 ctx get sprint '.tasks'
+eq "CTX_PREVIEW=0 leaves the refusal in place" "" "$OUT"
+run ctx get sprint '.tasks' --table --preview
+eq "--table --preview prints the same preview" "$PV" "$OUT"
+run ctx get sprint '.tasks[]' --preview
+has "a stream of values is counted as rows" '^200 rows, showing 5\. '
+eq "a stream of values is saved as one array" "$PV" "$OUT"
+run ctx get sprint '.project.name' --preview
+eq "a result under the limit is printed as usual with --preview" '"Apollo"' "$OUT"
+eq "a result under the limit exits 0 with --preview" 0 "$RC"
+eq "a result under the limit saves nothing" "$((before + 1))" "$(stored)"
+run ctx get sprint '.tasks' --preview --force
+eq "--force wins over --preview" "$(jq -c '.tasks' sample.json)" "$OUT"
+eq "--force with --preview exits 0" 0 "$RC"
+run env CTX_MAX_BYTES=100 ctx get sprint '[.tasks[].id]' --preview
+eq "rows that are not objects are shown as JSON" "$(printf '1\n2\n3\n4\n5')" "$(printf '%s\n' "$OUT" | sed 1d)"
+run env CTX_MAX_BYTES=200 ctx get sprint '.tasks[0:4] | map({identifier_of_the_task: .id, estimate_in_hours: .estimate_hours})' --preview
+has "fewer than five rows are all shown" '^4 rows, showing 4\. '
+run ctx get sprint '.tasks[].description' --raw --preview
+eq "--raw --preview exits 3" 3 "$RC"
+has "--raw --preview counts the rows" '^200 rows, showing 5\. '
+R2="$(printf '%s\n' "$OUT" | head -1 | sed 's/.*ctx handle \([0-9a-f]*\)\.$/\1/')"
+run ctx get "$R2" '.[0] | type' --raw
+eq "--raw --preview saves JSON strings" "string" "$OUT"
+run env CTX_MAX_BYTES=600 ctx get sprint '.tasks' --preview
+has "rows too large for the limit are cut to one" '^200 rows, showing 1\. '
+eq "a cut preview has a count line, a header and one row" 3 "$(printf '%s\n' "$OUT" | grep -c .)"
+run env CTX_MAX_BYTES=150 ctx get sprint '.tasks' --preview
+eq "when one row is over the limit only the count line is printed" 1 "$(printf '%s\n' "$OUT" | grep -c .)"
+has "the count line then says no rows are shown" '^200 rows, showing 0\. '
+run ctx get sprint --preview
+eq "a preview of an object exits 3" 3 "$RC"
+has "a result that is not rows says so and gives a handle" '^Result is one object, not rows\. Full result saved as ctx handle [0-9a-z_-]+\.$'
+has "an object preview lists its top-level paths" '^\.tasks +array +x200( |$)'
+hasnt "an object preview stops at the top level" '^\.tasks\[\]'
+ctx rm "$R" "$R2" 2>/dev/null
+
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
