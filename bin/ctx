@@ -22,7 +22,7 @@ OUTF=""
 LOG_CMD="?"
 LOG_HANDLE="-"
 finish() {
-  local rc="$?" b="-"
+  local rc="$?" b="-" log="$CTX_HOME/log" max="${CTX_LOG_BYTES:-1000000}" n
   trap - EXIT
   if [ -n "$OUTF" ]; then
     exec 1>&3 3>&-
@@ -32,7 +32,10 @@ finish() {
   {
     mkdir -p "$CTX_HOME" &&
       printf '%s\t%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$LOG_CMD" "$LOG_HANDLE" "$b" "$rc" \
-        >> "$CTX_HOME/log"
+        >> "$log" &&
+      is_uint "$max" && [ "$(size "$log")" -gt "$max" ] &&
+      # Over CTX_LOG_BYTES: keep the newest half of the lines.
+      n="$(grep -c '' "$log")" && tail -n "$((n / 2))" "$log" > "$log.$$" && mv -f "$log.$$" "$log"
   } 2>/dev/null
   rm -f "$TMP1" "$TMP2" "$TMP3" "$TMP4" "$OUTF"
   exit "$rc"
@@ -665,14 +668,15 @@ case "$cmd" in
   *) die 64 "unknown command (see ctx help)" ;;
 esac
 startup_check
+# ${1+"$@"}: some old shells treat a bare "$@" with no arguments as unset under set -u.
 case "$cmd" in
-  put) cmd_put "$@" ;;
-  auto) cmd_auto "$@" ;;
-  card) cmd_shape card "$@" ;;
-  shape) cmd_shape shape "$@" ;;
-  get) cmd_get "$@" ;;
-  path) cmd_path "$@" ;;
-  ls) cmd_ls "$@" ;;
-  rm) cmd_rm "$@" ;;
-  stats) cmd_stats "$@" ;;
+  put) cmd_put ${1+"$@"} ;;
+  auto) cmd_auto ${1+"$@"} ;;
+  card) cmd_shape card ${1+"$@"} ;;
+  shape) cmd_shape shape ${1+"$@"} ;;
+  get) cmd_get ${1+"$@"} ;;
+  path) cmd_path ${1+"$@"} ;;
+  ls) cmd_ls ${1+"$@"} ;;
+  rm) cmd_rm ${1+"$@"} ;;
+  stats) cmd_stats ${1+"$@"} ;;
 esac

@@ -439,6 +439,21 @@ run ctx get s '.tasks'
 eq "a log that cannot be written leaves a failing exit code alone" 3 "$RC"
 run ctx stats
 eq "stats with an unreadable log exits 0" 0 "$RC"
+export CTX_HOME="$WORK/trimstore"
+i=1
+while [ "$i" -le 30 ]; do
+  CTX_LOG_BYTES=400 ctx ls > /dev/null 2>&1
+  i=$((i + 1))
+done
+run env CTX_LOG_BYTES=400 ctx path zzzzzz
+n="$(wc -c < "$CTX_HOME/log" | tr -d ' ')"
+if [ "$n" -le 400 ]; then ok "the log is trimmed to CTX_LOG_BYTES"; else bad "the log is trimmed to CTX_LOG_BYTES" "log is $n bytes"; fi
+eq "a trimmed log keeps the newest line" "path" "$(tail -1 "$CTX_HOME/log" | cut -f2)"
+eq "a trimmed log keeps whole lines" "$(grep -c . "$CTX_HOME/log")" "$(awk -F'\t' 'NF == 5' "$CTX_HOME/log" | grep -c .)"
+if [ "$(grep -c . "$CTX_HOME/log")" -ge 3 ]; then ok "trimming keeps recent lines"; else bad "trimming keeps recent lines" "too few lines left"; fi
+run env CTX_LOG_BYTES=lots ctx ls
+eq "a CTX_LOG_BYTES that is not a number changes no exit code" 0 "$RC"
+eq "a CTX_LOG_BYTES that is not a number prints nothing on stderr" "" "$ERR"
 export CTX_HOME="$WORK/small.json/store"
 run ctx help
 eq "help works when the store cannot be created" 0 "$RC"

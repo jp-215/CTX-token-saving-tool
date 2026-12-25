@@ -45,6 +45,6 @@ Beyond the six commands in the SPEC.md command reference, the build has all eigh
 | `command \| ctx auto [--label TEXT] [--name NAME]` | Passes stdin through, unless it is one JSON value over `CTX_AUTO_BYTES` (default 2000). That is stored, and its card printed instead |
 | `ctx stats` | Summarizes the usage log: calls and bytes returned per command, and the five handles that returned the most |
 
-Every call appends one line to `$CTX_HOME/log`: time in UTC, command, handle, bytes written to stdout, exit code. The log holds no filters and no payload data. Nothing trims it; delete the file to start over.
+Every call appends one line to `$CTX_HOME/log`: time in UTC, command, handle, bytes written to stdout, exit code. The log holds no filters and no payload data. When it passes `CTX_LOG_BYTES` (default 1000000) it is cut to its newest half.
 
 `ctx help` is the short reference for all of it.
