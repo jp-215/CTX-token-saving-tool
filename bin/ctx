@@ -13,7 +13,31 @@ TMP1=""
 TMP2=""
 TMP3=""
 TMP4=""
-trap 'rm -f "$TMP1" "$TMP2" "$TMP3" "$TMP4"' EXIT
+
+# Usage log (change 8 in SPEC.md). stdout is collected in $OUTF and printed on
+# exit, so the bytes returned can be counted. The log line is written last and
+# every failure on the way is silent: logging never changes what a call prints
+# or how it exits.
+OUTF=""
+LOG_CMD="?"
+LOG_HANDLE="-"
+finish() {
+  local rc="$?" b="-"
+  trap - EXIT
+  if [ -n "$OUTF" ]; then
+    exec 1>&3 3>&-
+    cat "$OUTF"
+    b="$(size "$OUTF")"
+  fi
+  {
+    mkdir -p "$CTX_HOME" &&
+      printf '%s\t%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$LOG_CMD" "$LOG_HANDLE" "$b" "$rc" \
+        >> "$CTX_HOME/log"
+  } 2>/dev/null
+  rm -f "$TMP1" "$TMP2" "$TMP3" "$TMP4" "$OUTF"
+  exit "$rc"
+}
+trap finish EXIT
 
 die() {
   local code="$1"
@@ -148,6 +172,11 @@ display() {
   if [ -n "$n" ]; then printf '%s\n' "$n"; else short "$1"; fi
 }
 
+# log_handle HANDLE: notes a handle for the usage log. rm can resolve several.
+log_handle() {
+  if [ "$LOG_HANDLE" = "-" ]; then LOG_HANDLE="$1"; else LOG_HANDLE="$LOG_HANDLE,$1"; fi
+}
+
 # resolve HANDLE: sets RHASH and RFILE, or exits with 2. Names are looked up before hash prefixes.
 # The handle is checked against a pattern before it is used in a path.
 RHASH=""
@@ -160,6 +189,7 @@ resolve() {
     if [[ "$target" =~ ^[0-9a-f]{64}$ ]] && [ -f "$OBJ/$target.json" ]; then
       RHASH="$target"
       RFILE="$OBJ/$target.json"
+      log_handle "$h"
       return 0
     fi
     die 2 "the payload named $h is gone"
@@ -171,6 +201,7 @@ resolve() {
     RFILE="$MATCH_1"
     RHASH="${RFILE##*/}"
     RHASH="${RHASH%.json}"
+    log_handle "$(display "$RHASH")"
     return 0
   fi
   if valid_name "$h"; then die 2 "no payload matches $h"; fi
@@ -277,23 +308,24 @@ usage() {
   cat <<'EOF'
 ctx: large JSON stays on disk, you read slices through a handle
 ctx put [FILE] [--label TEXT] [--name NAME] [--card]  store JSON (stdin if no FILE), print the handle
-ctx auto [--label TEXT] [--name NAME]  in a pipe: stores JSON over CTX_AUTO_BYTES (2000) and prints its card, passes other input through
+ctx auto [--label TEXT] [--name NAME]  pipe filter: JSON over CTX_AUTO_BYTES (2000) becomes its card, the rest passes through
 ctx card HANDLE   handle, read line and paths with value hints, to paste into a prompt
 ctx shape HANDLE [--depth N] [--all] [--hints]   every path with its type and sizes
 ctx get HANDLE [FILTER] [--table] [--preview] [--raw] [--force]   jq filter result, minified
 ctx path HANDLE   payload file, for "$(ctx path HANDLE)"
-ctx ls            handle, size, tokens, time stored, label; newest first
+ctx ls   handle, size, tokens, time stored, label; newest first
 ctx rm HANDLE...  delete payloads
-HANDLE: a name, or 4 or more hex characters that match one payload.
+ctx stats   calls and bytes returned per command, and the top handles
+HANDLE: a name, or 4+ hex characters that match one payload.
 get: select rows, pick fields or aggregate in the filter. --table prints an array
-of objects as a header line and tab-separated rows, which costs fewer tokens.
+of objects as a header line and tab-separated rows, for fewer tokens.
 A result over CTX_MAX_BYTES (8000) prints nothing and exits 3: narrow the filter,
 or pass --force for every byte. With --preview or CTX_PREVIEW=1 it prints the row
 count, 5 rows and a handle for the saved result, and still exits 3.
---raw prints strings unquoted.
---hints lists the values of fields with 6 or fewer short ones, and number ranges.
-shape and card read the first CTX_SHAPE_SAMPLE (1000) items of each array; --all reads all.
-put --card prints the card, not the handle. NAME: a-z, then a-z 0-9 - _, 32 at most.
+--raw prints strings unquoted. --hints lists a field's values if it has 6 or
+fewer short ones, and number ranges.
+shape and card read CTX_SHAPE_SAMPLE (1000) items per array; --all reads all.
+put --card prints the card instead. NAME: a-z, then a-z 0-9 - _, 32 at most.
 exit: 0 ok, 1 bad input or filter, 2 bad handle, 3 over the limit, 64 usage
 store: CTX_HOME (~/.ctx)
 EOF
@@ -363,11 +395,13 @@ cmd_put() {
       fi
     fi
   fi
+  if [ -n "$name" ]; then b="$name"; else b="$(short "$hash")"; fi
+  log_handle "$b"
   if [ "$doc_card" -eq 1 ]; then
     card "$hash" 6 "$SAMPLE"
     return 0
   fi
-  if [ -n "$name" ]; then printf '%s\n' "$name"; else short "$hash"; fi
+  printf '%s\n' "$b"
   load_meta "$hash"
   b="$(size "$dest")"
   printf 'ctx: stored %s (~%s tokens minified)\n' "$(human "$b")" "$((M_MIN / 4))" >&2
@@ -402,7 +436,7 @@ cmd_auto() {
   TMP4="$(mktemp "${TMPDIR:-/tmp}/ctx.XXXXXX")" || die 1 "cannot create a temporary file"
   cat > "$TMP4" || die 1 "cannot read standard input"
   if [ "$(size "$TMP4")" -gt "$limit" ]; then
-    # put runs in a subshell, so input it rejects, or a store that cannot be
+    # put runs in a subshell with its own cleanup, so input it rejects, or a store that cannot be
     # written, falls back to passing the input through.
     if out="$(
       trap 'rm -f "$TMP1" "$TMP2" "$TMP3"' EXIT
@@ -412,6 +446,9 @@ cmd_auto() {
       cmd_put "$@" 2>/dev/null
     )"; then
       printf '%s\n' "$out"
+      # put ran in a subshell, so take the handle for the log from the card: "ctx HANDLE ...".
+      out="${out#ctx }"
+      log_handle "${out%% *}"
       return 0
     fi
   fi
@@ -562,6 +599,24 @@ cmd_path() {
   printf '%s\n' "$RFILE"
 }
 
+# stats: a summary of the usage log. Commands by bytes returned, then the five handles
+# that returned the most.
+cmd_stats() {
+  [ "$#" -eq 0 ] || die 64 "usage: ctx stats"
+  printf 'command\tcalls\tbytes\n'
+  [ -f "$CTX_HOME/log" ] || return 0
+  awk -F'\t' '
+    NF != 5 { next }
+    { c[$2]++; b[$2] += $4 }
+    $3 != "-" { hc[$3]++; hb[$3] += $4 }
+    END {
+      for (k in c) printf "1\t%s\t%d\t%.0f\n", k, c[k], b[k]
+      for (k in hb) if (hb[k] > 0) printf "2\t%s\t%d\t%.0f\n", k, hc[k], hb[k]
+    }' "$CTX_HOME/log" 2>/dev/null | sort -t "$TAB" -k1,1 -k4,4nr -k2,2 | awk -F'\t' '
+    $1 == 2 { if (++n > 5) next; if (n == 1) print "handle\tcalls\tbytes" }
+    { print $2 "\t" $3 "\t" $4 }'
+}
+
 cmd_ls() {
   local f hash
   [ "$#" -eq 0 ] || die 64 "usage: ctx ls"
@@ -593,11 +648,20 @@ cmd_rm() {
 cmd="${1:-help}"
 [ "$#" -gt 0 ] && shift
 case "$cmd" in
+  help | -h | --help) LOG_CMD=help ;;
+  put | auto | card | shape | get | path | ls | rm | stats) LOG_CMD="$cmd" ;;
+esac
+if OUTF="$(mktemp "${TMPDIR:-/tmp}/ctx.XXXXXX" 2>/dev/null)"; then
+  exec 3>&1 > "$OUTF"
+else
+  OUTF=""
+fi
+case "$cmd" in
   help | -h | --help)
     usage
     exit 0
     ;;
-  put | auto | card | shape | get | path | ls | rm) ;;
+  put | auto | card | shape | get | path | ls | rm | stats) ;;
   *) die 64 "unknown command (see ctx help)" ;;
 esac
 startup_check
@@ -610,4 +674,5 @@ case "$cmd" in
   path) cmd_path "$@" ;;
   ls) cmd_ls "$@" ;;
   rm) cmd_rm "$@" ;;
+  stats) cmd_stats "$@" ;;
 esac

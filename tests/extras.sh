@@ -359,5 +359,90 @@ eq "auto with a bad name prints nothing on stdout" "" "$OUT"
 CTX_AUTO_BYTES=lots auto < out.json
 eq "a CTX_AUTO_BYTES that is not a number exits 64" 64 "$RC"
 
+echo "# usage log and ctx stats (change 8)"
+run ctx help
+has "help describes stats" '^ctx stats( |$)'
+MAIN="$CTX_HOME"
+export CTX_HOME="$WORK/logstore"
+LOG="$CTX_HOME/log"
+# field N LINE: field N of line LINE of the log
+field() { sed -n "${2}p" "$LOG" 2>/dev/null | cut -f"$1"; }
+run ctx stats
+eq "stats with no log exits 0" 0 "$RC"
+eq "stats with no log prints only the header" "command${TAB}calls${TAB}bytes" "$OUT"
+rm -f "$LOG"
+run ctx put sample.json --name s
+run ctx get s '.project.name'
+run ctx get s '.tasks'
+run ctx get zzzzzz
+run ctx shape s
+SHAPE_BYTES="$(printf '%s\n' "$OUT" | wc -c | tr -d ' ')"
+run ctx help
+HELP_BYTES="$(printf '%s\n' "$OUT" | wc -c | tr -d ' ')"
+run ctx 'no such
+command'
+eq "an unknown command still exits 64" 64 "$RC"
+ctx auto < small.json > /dev/null 2>&1
+ctx auto < out.json > auto.out 2>/dev/null
+AUTO_H="$(head -1 auto.out | cut -d' ' -f2)"
+AUTO_BYTES="$(wc -c < auto.out | tr -d ' ')"
+eq "each call appends one line to the log" 9 "$(grep -c . "$LOG" 2>/dev/null)"
+eq "every log line has five tab-separated fields" 9 "$(awk -F'\t' 'NF == 5' "$LOG" 2>/dev/null | grep -c .)"
+eq "every log line starts with a UTC time" 9 "$(cut -f1 "$LOG" 2>/dev/null | grep -Ec '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$')"
+eq "put is logged with its handle, bytes and exit code" "put s 2 0" "$(field 2 1) $(field 3 1) $(field 4 1) $(field 5 1)"
+eq "get is logged with the bytes it returned" "get s 9 0" "$(field 2 2) $(field 3 2) $(field 4 2) $(field 5 2)"
+eq "an over-limit get is logged with 0 bytes and exit 3" "get s 0 3" "$(field 2 3) $(field 3 3) $(field 4 3) $(field 5 3)"
+eq "a bad handle is logged as - with exit 2" "get - 0 2" "$(field 2 4) $(field 3 4) $(field 4 4) $(field 5 4)"
+eq "shape is logged with its bytes" "shape s $SHAPE_BYTES 0" "$(field 2 5) $(field 3 5) $(field 4 5) $(field 5 5)"
+eq "help is logged" "help - $HELP_BYTES 0" "$(field 2 6) $(field 3 6) $(field 4 6) $(field 5 6)"
+eq "an unknown command is logged as ?" "? - 0 64" "$(field 2 7) $(field 3 7) $(field 4 7) $(field 5 7)"
+eq "auto passing input through is logged without a handle" "auto - 7 0" "$(field 2 8) $(field 3 8) $(field 4 8) $(field 5 8)"
+eq "auto storing input is logged with the new handle" "auto $AUTO_H $AUTO_BYTES 0" "$(field 2 9) $(field 3 9) $(field 4 9) $(field 5 9)"
+printf 'not a log line\n' >> "$LOG"
+run ctx stats
+eq "stats exits 0" 0 "$RC"
+eq "stats prints nothing on stderr" "" "$ERR"
+eq "stats starts with the command header" "command${TAB}calls${TAB}bytes" "$(printf '%s\n' "$OUT" | head -1)"
+has "stats counts calls and bytes per command" "^get${TAB}3${TAB}9$"
+has "stats counts put" "^put${TAB}1${TAB}2$"
+has "stats counts auto" "^auto${TAB}2${TAB}$((AUTO_BYTES + 7))$"
+big="$HELP_BYTES"; bigc=help
+[ "$SHAPE_BYTES" -gt "$big" ] && { big="$SHAPE_BYTES"; bigc=shape; }
+[ "$((AUTO_BYTES + 7))" -gt "$big" ] && bigc=auto
+eq "stats lists the command with the most bytes first" "$bigc" "$(printf '%s\n' "$OUT" | sed -n 2p | cut -f1)"
+has "stats has a handle section" "^handle${TAB}calls${TAB}bytes$"
+has "stats sums calls and bytes per handle" "^s${TAB}4${TAB}$((SHAPE_BYTES + 11))$"
+hasnt "stats leaves out calls without a handle" "^-$TAB"
+run ctx stats extra
+eq "stats with an argument exits 64" 64 "$RC"
+eq "stats is logged too" "stats" "$(tail -1 "$LOG" | cut -f2)"
+i=1
+while [ "$i" -le 6 ]; do
+  printf '{"k":%d}' "$i" | ctx put --name "p$i" > /dev/null 2>&1
+  ctx get "p$i" > /dev/null 2>&1
+  i=$((i + 1))
+done
+run ctx stats
+eq "stats lists five handles at most" 5 "$(printf '%s\n' "$OUT" | sed '1,/^handle/d' | grep -c .)"
+run ctx rm p1 p2
+eq "rm of several handles is logged once" "rm p1,p2 0 0" "$(tail -1 "$LOG" | cut -f2-5 | tr '\t' ' ')"
+export CTX_HOME="$WORK/nolog"
+ctx put sample.json --name s > /dev/null 2>&1
+rm -f "$CTX_HOME/log"
+mkdir "$CTX_HOME/log"
+run ctx get s '.project.name'
+eq "a log that cannot be written leaves stdout alone" '"Apollo"' "$OUT"
+eq "a log that cannot be written leaves stderr alone" "" "$ERR"
+eq "a log that cannot be written leaves the exit code alone" 0 "$RC"
+run ctx get s '.tasks'
+eq "a log that cannot be written leaves a failing exit code alone" 3 "$RC"
+run ctx stats
+eq "stats with an unreadable log exits 0" 0 "$RC"
+export CTX_HOME="$WORK/small.json/store"
+run ctx help
+eq "help works when the store cannot be created" 0 "$RC"
+eq "help prints nothing on stderr when the store cannot be created" "" "$ERR"
+export CTX_HOME="$MAIN"
+
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
