@@ -310,26 +310,27 @@ store() {
 usage() {
   cat <<'EOF'
 ctx: large JSON stays on disk, you read slices through a handle
-ctx put [FILE] [--label TEXT] [--name NAME] [--card]  store JSON (stdin if no FILE), print the handle
-ctx auto [--label TEXT] [--name NAME]  pipe filter: JSON over CTX_AUTO_BYTES (2000) becomes its card, the rest passes through
-ctx card HANDLE   handle, read line and paths with value hints, to paste into a prompt
+ctx put [FILE] [--label TEXT] [--name NAME] [--card]  store JSON (or stdin), print the handle
+ctx auto [--label TEXT] [--name NAME]  in a pipe: JSON over CTX_AUTO_BYTES (2000) becomes its card, the rest passes
+ctx card HANDLE   handle, read line, paths and value hints, to paste in a prompt
 ctx shape HANDLE [--depth N] [--all] [--hints]   every path with its type and sizes
-ctx get HANDLE [FILTER] [--table] [--preview] [--raw] [--force]   jq filter result, minified
+ctx get HANDLE [FILTER] [--table|--toon] [--preview] [--raw] [--force]   jq filter result, minified
 ctx path HANDLE   payload file, for "$(ctx path HANDLE)"
 ctx ls   handle, size, tokens, time stored, label; newest first
 ctx rm HANDLE...  delete payloads
-ctx stats   calls and bytes returned per command, and the top handles
-HANDLE: a name, or 4+ hex characters that match one payload.
-get: select rows, pick fields or aggregate in the filter. --table prints an array
-of objects as a header line and tab-separated rows, for fewer tokens.
+ctx stats   calls and bytes returned per command and top handle
+HANDLE: a name, or 4+ hex characters matching one payload.
+get: select rows, pick fields or aggregate in the filter. For fewer tokens, --table
+prints an array of objects as a header and tab-separated rows; --toon prints TOON,
+best for nested objects.
 A result over CTX_MAX_BYTES (8000) prints nothing and exits 3: narrow the filter,
 or pass --force for every byte. With --preview or CTX_PREVIEW=1 it prints the row
-count, 5 rows and a handle for the saved result, and still exits 3.
+count, 5 rows and a handle for the saved result; still exit 3.
 --raw prints strings unquoted. --hints lists a field's values if it has 6 or
 fewer short ones, and number ranges.
 shape and card read CTX_SHAPE_SAMPLE (1000) items per array; --all reads all.
-put --card prints the card instead. NAME: a-z, then a-z 0-9 - _, 32 at most.
-exit: 0 ok, 1 bad input or filter, 2 bad handle, 3 over the limit, 64 usage
+put --card prints the card instead. NAME: a-z, then a-z 0-9 - _, max 32.
+exit: 0 ok, 1 bad input or filter, 2 bad handle, 3 over limit, 64 usage
 store: CTX_HOME (~/.ctx)
 EOF
 }
@@ -501,7 +502,7 @@ cmd_shape() {
 }
 
 cmd_get() {
-  local force=0 raw=0 table=0 preview=0 h="" filter="." npos=0 opts_done=0 out b
+  local force=0 raw=0 table=0 toon=0 preview=0 h="" filter="." npos=0 opts_done=0 out b
   [ "${CTX_PREVIEW:-}" = 1 ] && preview=1
   while [ "$#" -gt 0 ]; do
     if [ "$opts_done" -eq 0 ]; then
@@ -509,6 +510,7 @@ cmd_get() {
         --force | -f) force=1; shift; continue ;;
         --raw | -r) raw=1; shift; continue ;;
         --table | -t) table=1; shift; continue ;;
+        --toon) toon=1; shift; continue ;;
         --preview | -p) preview=1; shift; continue ;;
         --) opts_done=1; shift; continue ;;
       esac
@@ -527,14 +529,15 @@ cmd_get() {
     npos=$((npos + 1))
     shift
   done
-  [ "$npos" -ge 1 ] || die 64 "usage: ctx get HANDLE [FILTER] [--table] [--preview] [--raw] [--force]"
+  [ "$npos" -ge 1 ] || die 64 "usage: ctx get HANDLE [FILTER] [--table|--toon] [--preview] [--raw] [--force]"
+  [ "$table" -eq 0 ] || [ "$toon" -eq 0 ] || die 64 "pick one of --table and --toon"
   resolve "$h"
   TMP1="$(mktemp "${TMPDIR:-/tmp}/ctx.XXXXXX")" || die 1 "cannot create a temporary file"
   TMP2="$(mktemp "${TMPDIR:-/tmp}/ctx.XXXXXX")" || die 1 "cannot create a temporary file"
   out="$TMP1"
   # The filter is one argument after `--`. The payload comes on stdin, so jq's
   # messages say <stdin> and not the long file path.
-  if [ "$raw" -eq 1 ] && [ "$table" -eq 0 ]; then
+  if [ "$raw" -eq 1 ] && [ "$table" -eq 0 ] && [ "$toon" -eq 0 ]; then
     jq -c -r -- "$filter" < "$RFILE" > "$TMP1" 2> "$TMP2"
   else
     jq -c -- "$filter" < "$RFILE" > "$TMP1" 2> "$TMP2"
@@ -552,9 +555,19 @@ cmd_get() {
     fi
     out="$TMP3"
   fi
+  if [ "$toon" -eq 1 ]; then
+    need_lib toon.jq
+    TMP3="$(mktemp "${TMPDIR:-/tmp}/ctx.XXXXXX")" || die 1 "cannot create a temporary file"
+    if ! jq -r -s --arg d , --argjson indent 2 -f "$LIB/toon.jq" < "$TMP1" > "$TMP3" 2> "$TMP2"; then
+      sed 's/^jq: /ctx: /' "$TMP2" >&2
+      exit 1
+    fi
+    out="$TMP3"
+  fi
   b="$(size "$out")"
   if [ "$b" -gt "$MAX" ] && [ "$force" -eq 0 ]; then
     if [ "$preview" -eq 1 ]; then
+      [ "$toon" -eq 1 ] && raw=0
       preview "$filter" "$raw"
       exit 3
     fi

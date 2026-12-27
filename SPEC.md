@@ -200,6 +200,7 @@ The build also carries the eight changes from "Further token savings" below. The
 | `ctx card HANDLE [--depth N] [--all]`, `put --card` | Builds the hand-over card | A header line, a read line, then the path listing with value hints |
 | `shape --hints` | Adds value hints to the listing | The listing, with the values of a field that has six or fewer short ones and the range of other numbers |
 | `get --table` | Prints rows as a table | A header line of keys, then one tab-separated row per object. Other results stay JSON |
+| `get --toon` | Prints the result as TOON | The result in Token-Oriented Object Notation, spec 4.4, comma-delimited. See "TOON output" below |
 | `get --preview`, or `CTX_PREVIEW=1` | Saves an over-limit result as a new payload | The row count, the first five rows as a table, and the new handle. The exit code is still 3 |
 | `put --name NAME` | Names the payload | The name, which then works as a handle |
 | `command \| ctx auto [--label TEXT] [--name NAME]` | Stores stdin when it is one JSON value over `CTX_AUTO_BYTES` | The card for stored input. Any other input, byte for byte |
@@ -476,6 +477,28 @@ Large JSON is kept on disk and you get a handle in its place. Read it with `ctx 
 | Input tokens for the whole task | 30,516 | 20,083 |
 
 The whole-task figures assume a base context of 10,000 tokens for the system prompt, tool definitions and history, which is sent again on every turn. The task uses about a third fewer input tokens, and nearly all of that saving is the turn that no longer happens.
+
+### TOON output
+
+`get --toon` prints a result in TOON (Token-Oriented Object Notation, https://github.com/toon-format/spec). It is a second layer on top of the handle: the handle keeps data out of the context, and TOON shrinks some of the slices that do come in. The payload on disk stays JSON.
+
+The encoder is `lib/toon.jq`, so the tool still needs only bash and jq. It targets spec version 4.4. It passes all 160 encoder fixtures that ship with the spec, and its output was byte-identical to the reference encoder (`@toon-format/toon` 4.4.0) on 15,000 generated values across the comma, pipe and tab delimiters. Neither check is part of the repository's tests, because both need Node. jq ends the output with a newline, which the spec leaves off. Numbers are written from their own digits, so integers above 2^53 stay exact.
+
+Tokens for the same result in each format, on the 200-task sample:
+
+| Result | JSON | `--table` | `--toon` |
+| --- | --- | --- | --- |
+| Lookup: 14 rows of id and title | 202 | 132 | 178 |
+| 53 flat rows, five columns | 1,528 | 758 | 986 |
+| 200 rows with one nested object each | 4,325 | 3,130 | 2,030 |
+| Object of 200 uniform objects, keyed by id | 3,524 | 3,524 | 2,060 |
+| 200 whole tasks, each with a `tags` array | 11,749 | 8,240 | 14,109 |
+
+- On flat rows `--table` wins. TOON indents every row and has to quote any string that holds a colon, such as the task titles.
+- TOON wins where `--table` has no answer: a nested object becomes a field group in the header (`who{assignee,status}`), and an object of uniform objects becomes a table whose rows carry their keys. It uses 35% fewer tokens than `--table` on the first and 42% fewer than JSON on the second.
+- When rows hold arrays, TOON falls back to a list that repeats every key, and costs 20% more than JSON. Pick fields in the filter first.
+
+So `--toon` is an option and JSON stays the default. `--toon` and `--table` cannot be combined, and `--raw` changes nothing with `--toon`.
 
 ### Tested and dropped
 

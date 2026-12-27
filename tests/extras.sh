@@ -469,5 +469,52 @@ hasnt "no path starts with a bare bracket" '^\['
 run ctx card "$O"
 has "the card lists a top-level array the same way" '^\.\[\]\.v +string +1\.2\.3\|1\.2$'
 
+echo "# TOON output (get --toon)"
+run ctx help
+has "help mentions --toon" '--toon'
+run ctx get sprint '[.tasks[] | select(.id <= 2) | {id, title}]' --toon
+eq "get --toon exits 0" 0 "$RC"
+eq "get --toon prints an array of objects as a TOON table" "$(printf '[2]{id,title}:\n  1,Task 1\n  2,Task 2')" "$OUT"
+run ctx get sprint '.tasks[] | select(.id <= 2) | {id, title}' --toon
+eq "get --toon takes a stream of objects as an array" "$(printf '[2]{id,title}:\n  1,Task 1\n  2,Task 2')" "$OUT"
+run ctx get sprint '.project' --toon
+eq "get --toon prints an object as key: value lines" "$(printf 'id: p_81\nname: Apollo\nowner: dana')" "$OUT"
+run ctx get sprint '{tasks: .tasks[0:2] | map({id, tags})}' --toon
+eq "rows that hold arrays use the list form" "$(printf 'tasks[2]:\n  - id: 1\n    tags[1]: infra\n  - id: 2\n    tags[2]: infra,frontend')" "$OUT"
+run ctx get sprint '.project.name' --toon
+eq "get --toon prints a string bare" "Apollo" "$OUT"
+run ctx get sprint '[.tasks[0:3][] | .id]' --toon
+eq "get --toon prints an array of scalars inline" "[3]: 1,2,3" "$OUT"
+run ctx get sprint '{}' --toon
+eq "an empty object is an empty TOON document" "0 " "$RC $OUT"
+run ctx get sprint '[]' --toon
+eq "an empty array is []" "[]" "$OUT"
+run ctx get sprint 'empty' --toon
+eq "no result prints nothing with --toon" "0 " "$RC $OUT"
+printf '{"a":"x,y","b":"true","c":"","d":"05","e":"line\\nbreak","f":null,"g":-0.0,"h":1.50,"i":9007199254740993,"my-key":[1,"a b"],"j":1e-7,"k":1E3,"l":"caf\\u00e9"}' > quoting.json
+Q="$(ctx put quoting.json 2>/dev/null)"
+run ctx get "$Q" --toon
+eq "get --toon quotes and writes numbers as the TOON spec says" "$(printf 'a: "x,y"\nb: "true"\nc: ""\nd: "05"\ne: "line\\nbreak"\nf: null\ng: 0\nh: 1.5\ni: 9007199254740993\n"my-key"[2]: 1,a b\nj: 1e-7\nk: 1000\nl: café')" "$OUT"
+printf '{"u":{"al":{"n":1,"r":"x"},"bo":{"n":2,"r":"y"}},"t":[{"id":1,"p":{"x":1,"y":2}},{"id":2,"p":{"y":4,"x":3}}]}' > keyed.json
+K="$(ctx put keyed.json 2>/dev/null)"
+run ctx get "$K" --toon
+eq "an object of uniform objects is a keyed table, and nested objects a field group" "$(printf 'u[2:]{n,r}:\n  al: 1,x\n  bo: 2,y\nt[2]{id,p{x,y}}:\n  1,1,2\n  2,3,4')" "$OUT"
+run ctx get sprint '.project.name' --toon --raw
+eq "--raw changes nothing with --toon" "Apollo" "$OUT"
+run ctx get sprint '.tasks' --toon
+eq "TOON over the limit exits 3" 3 "$RC"
+eq "TOON over the limit prints nothing on stdout" "" "$OUT"
+run ctx get sprint '.tasks | map({id, title})' --toon --force
+eq "--force prints TOON over the limit" 201 "$(printf '%s\n' "$OUT" | grep -c .)"
+eq "a forced TOON table declares its row count" "[200]{id,title}:" "$(printf '%s\n' "$OUT" | head -1)"
+run ctx get sprint '.tasks' --toon --preview
+has "--toon --preview prints the preview" '^200 rows, showing 5\. '
+run ctx get sprint '.project' --toon --table
+eq "--toon with --table exits 64" 64 "$RC"
+eq "--toon with --table prints nothing on stdout" "" "$OUT"
+run ctx get sprint '.project'
+eq "JSON is still the default after --toon" '{"id":"p_81","name":"Apollo","owner":"dana"}' "$OUT"
+ctx rm "$Q" "$K" 2>/dev/null
+
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
